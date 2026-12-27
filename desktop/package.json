@@ -1,9 +1,12 @@
 {
   "name": "pixelhang",
   "productName": "PixelHang",
-  "version": "0.9.0-beta.1",
+  "version": "0.9.0-beta.2",
   "description": "PixelHang: isometric pixel hangout. Rooms, friends, voice and clubs.",
-  "author": "PixelHang",
+  "author": {
+    "name": "PixelHang",
+    "email": "Astrazenika@users.noreply.github.com"
+  },
   "license": "UNLICENSED",
   "private": true,
   "main": "main.js",
@@ -24,12 +27,43 @@
     "appId": "com.pixelhang.app",
     "productName": "PixelHang",
     "copyright": "PixelHang",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "package.json", "app/**/*", "build/*.png", "build/*.ico"],
-    "protocols": [{ "name": "PixelHang invite", "schemes": ["pixelhang"] }],
-    "publish": [{ "provider": "github", "releaseType": "release" }],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "app/**/*",
+      "build/*.png",
+      "build/*.ico"
+    ],
+    "protocols": [
+      {
+        "name": "PixelHang invite",
+        "schemes": [
+          "pixelhang"
+        ]
+      }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Astrazenika",
+        "repo": "pixelhang",
+        "releaseType": "release"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico",
       "artifactName": "PixelHang-Setup.${ext}"
     },
@@ -43,7 +77,14 @@
       "deleteAppDataOnUninstall": false
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "category": "public.app-category.social-networking",
       "hardenedRuntime": true,
@@ -55,13 +96,23 @@
       },
       "artifactName": "PixelHang.${ext}"
     },
-    "dmg": { "artifactName": "PixelHang.dmg" },
+    "dmg": {
+      "artifactName": "PixelHang.dmg"
+    },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "icon": "build/icon-512.png",
       "category": "Network",
-      "maintainer": "PixelHang",
+      "maintainer": "PixelHang <Astrazenika@users.noreply.github.com>",
       "artifactName": "PixelHang.${ext}"
     }
+  },
+  "homepage": "https://astrazenika.github.io/pixelhang/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Astrazenika/pixelhang.git"
   }
 }

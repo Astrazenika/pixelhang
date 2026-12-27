@@ -1,6 +1,6 @@
 {
   "name": "pixelhang-mobile",
-  "version": "0.9.0-beta.1",
+  "version": "0.9.0-beta.2",
   "private": true,
   "description": "PixelHang for Android and iPhone (Capacitor shell around the web app).",
   "scripts": {
