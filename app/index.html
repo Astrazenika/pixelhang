@@ -29383,10 +29383,10 @@ html.native-mobile #btnInstallRail{display:none!important}
   let fbUser = null;
   function fbRender() {
     card.textContent = ''; card.append(brand());
-    if (mode === 'connecting') { card.append(mk('div', 'pa-foot', 'Connecting to PixelHang…')); return; }
+    if (mode === 'connecting') { card.append(mk('div', 'pa-foot', 'Kumokonekta sa PixelHang…')); return; }
     if (mode === 'offline') {
-      card.append(mk('b', '', 'Cannot reach the PixelHang server'), mk('div', 'pa-foot', 'Check your internet connection, then try again.'));
-      const r = mk('button', 'pa-go', 'Try again'); r.type = 'button'; r.onclick = () => location.reload(); card.append(r); return;
+      card.append(mk('b', '', 'Hindi ma-reach ang server ng PixelHang'), mk('div', 'pa-foot', 'I-check ang internet mo, tapos subukan ulit.'));
+      const r = mk('button', 'pa-go', 'Subukan ulit'); r.type = 'button'; r.onclick = () => location.reload(); card.append(r); return;
     }
     if (mode === 'verify') return fbVerify();
     if (mode === 'name') return fbName();
