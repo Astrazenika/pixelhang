@@ -4511,6 +4511,77 @@ html.dev-phone .v85-save{align-self:stretch}
 /* v86: pixel emoji keep their own box, whatever span styles their parent applies (fixes dark squares in chips) */
 span.pxe,.pxe{padding:0!important;border:0!important;box-shadow:none!important;background-color:transparent!important;border-radius:0!important;min-width:0!important;letter-spacing:0!important;text-transform:none!important}
 
+
+/* ===== v88 Cam Dock: everyone's camera in one tidy strip (never over the dock, chat, zoom or toasts) + camera look ===== */
+.v88-cams{position:absolute;z-index:6;top:calc(var(--top-h,54px) + 10px);left:12px;max-width:calc(100% - 24px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.v88-cams[hidden]{display:none}
+.v88-cams .vc-bar{pointer-events:auto;align-self:flex-start;display:flex;align-items:center;gap:4px;background:#12151c;padding:3px 4px 3px 8px;
+  box-shadow:0 -2px 0 0 #2b2f3a,0 2px 0 0 #2b2f3a,-2px 0 0 0 #2b2f3a,2px 0 0 0 #2b2f3a;font:600 11px/1 var(--font-head);color:#dbdee1}
+.vc-bar .vc-n{display:flex;align-items:center;gap:6px;margin-right:4px;white-space:nowrap}
+.vc-bar .vc-n i{width:6px;height:6px;background:#3ecf8e;flex:none}
+.vc-bar button{border:0;background:#1e2230;color:#dbdee1;font:600 11px/1 var(--font-head);padding:5px 7px;cursor:pointer;min-width:26px;min-height:24px}
+.vc-bar button:hover,.vc-bar button[aria-pressed="true"]{background:#2d3446;color:#fff}
+.v88-cams .vc-row{pointer-events:auto;display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:3px 3px 6px;scroll-snap-type:x mandatory;scrollbar-width:thin;max-width:100%}
+.v88-cams.mini .vc-row{display:none}
+.v88-cams .stile{flex:none;width:156px;scroll-snap-align:start;position:relative;transition:width .22s ease}
+.v88-cams .stile.big{width:300px}
+.v88-cams .stile.talk{box-shadow:0 -2px 0 0 #ffd166,0 2px 0 0 #ffd166,-2px 0 0 0 #ffd166,2px 0 0 0 #ffd166}
+.v88-cams .stile video{cursor:zoom-in}.v88-cams .stile.big video{cursor:zoom-out}
+.v88-cams .stile figcaption{min-width:0}.v88-cams .stile figcaption .vc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.vc-gear{margin-left:auto;border:0;background:#2d3446;color:#fff;font:600 10.5px/1 var(--font-head);padding:3px 6px;cursor:pointer;flex:none}
+.vc-gear:hover{background:#eba574;color:#1e1f22}
+/* side layout: a right-hand column */
+.v88-cams.side{left:auto;right:12px;max-width:none;align-items:flex-end;max-height:calc(100% - var(--top-h,54px) - 150px)}
+.v88-cams.side .vc-bar{align-self:flex-end}
+.v88-cams.side .vc-row{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;max-height:100%;padding:3px 6px 3px 3px}
+.v88-cams.side .stile{width:148px}.v88-cams.side .stile.big{width:260px}
+html.dev-tablet .v88-cams{max-width:calc(100% - 24px)}html.dev-tablet .v88-cams .stile{width:128px}html.dev-tablet .v88-cams .stile.big{width:240px}
+html.dev-phone .v88-cams{max-width:calc(100% - 24px)}
+html.dev-phone .v88-cams .stile{width:104px}html.dev-phone .v88-cams .stile.big{width:min(72vw,260px)}
+html.dev-phone .v88-cams.side{max-height:calc(100% - var(--top-h,54px) - 190px)}
+html.dev-phone .v88-cams.side .stile{width:96px}
+html.dev-phone .v88-cams .stile figcaption{font-size:10px;padding:3px 4px}
+html.kb-open .v88-cams .vc-row{display:none}
+@media (max-width:760px){.v88-cams{top:calc(var(--top-h,54px) + 8px);bottom:auto}}
+/* camera look popover */
+.v88-fx{position:fixed;z-index:9000;width:300px;max-width:calc(100vw - 16px);background:#16181f;color:#dbdee1;padding:12px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 -2px 0 0 #eba574,0 2px 0 0 #eba574,-2px 0 0 0 #eba574,2px 0 0 0 #eba574,0 10px 30px rgba(0,0,0,.45)}
+.v88-fx[hidden]{display:none}
+.v88-fx h5{margin:0;font:700 13px/1.2 var(--font-title);display:flex;align-items:center;gap:8px}
+.v88-fx h5 .fx-x{margin-left:auto;border:0;background:#2b2f3a;color:#fff;width:26px;height:26px;cursor:pointer;font:600 14px/1 var(--font-ui)}
+.v88-fx .fx-row{display:flex;align-items:center;gap:8px;font:500 12.5px/1.3 var(--font-ui)}
+.v88-fx .fx-row b{font-weight:600}.v88-fx .fx-row small{display:block;color:#949ba4;font-size:11px}
+.v88-fx .fx-row .switch{margin-left:auto}
+.v88-fx .fx-lab{font:600 10.5px/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:#949ba4}
+.v88-fx .fx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.v88-fx .fx-chip{border:0;background:#1e2230;color:#dbdee1;padding:7px 4px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font:600 11px/1 var(--font-head)}
+.v88-fx .fx-chip i{width:100%;height:20px;display:block;background:linear-gradient(90deg,#e0a176,#7aa7d9 55%,#5fbf8f)}
+.v88-fx .fx-chip[aria-pressed="true"]{background:#2d3446;box-shadow:0 -2px 0 0 #eba574,0 2px 0 0 #eba574,-2px 0 0 0 #eba574,2px 0 0 0 #eba574;color:#fff}
+.v88-fx input[type=range]{flex:1;accent-color:#eba574}
+.v88-fx .fx-foot{display:flex;gap:8px;align-items:center}.v88-fx .fx-foot small{color:#949ba4;font-size:11px;flex:1}
+.v88-fx .fx-note{color:#f0b232;font-size:11px}
+html.dev-phone .v88-fx{left:8px!important;right:8px;width:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important;top:auto!important;max-height:70vh;overflow:auto}
+.st-camfx{margin-top:8px}
+/* v88 Security warning card */
+.v88-warn-ov{z-index:9500}
+.v88-warn{max-width:440px;display:flex;flex-direction:column;gap:10px;padding:16px 18px;box-shadow:0 -2px 0 0 #f0b232,0 2px 0 0 #f0b232,-2px 0 0 0 #f0b232,2px 0 0 0 #f0b232,0 14px 40px rgba(0,0,0,.5)!important;animation:v88sw .28s ease-out}
+.v88-warn.high{box-shadow:0 -2px 0 0 #ed4245,0 2px 0 0 #ed4245,-2px 0 0 0 #ed4245,2px 0 0 0 #ed4245,0 14px 40px rgba(0,0,0,.5)!important}
+@keyframes v88sw{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.v88-warn .sw-head{display:flex;gap:12px;align-items:center}
+.v88-warn .sw-ic{font-size:30px;line-height:1}
+.v88-warn .sw-k{display:block;font:400 9px/1 var(--font-badge);letter-spacing:.08em;color:#f0b232;margin-bottom:4px;-webkit-font-smoothing:none}
+.v88-warn.high .sw-k{color:#ff6b6e}
+.v88-warn h3{margin:0;font:700 17px/1.25 var(--font-title)}
+.v88-warn .sw-badges{display:flex;flex-wrap:wrap;gap:6px}
+.v88-warn .sw-b{font:600 11px/1 var(--font-head);padding:4px 7px;background:#2b2f3a;color:#dbdee1}
+.v88-warn .sw-b.red{background:#5c1b1e;color:#ffb3b4}.v88-warn .sw-b.amb{background:#4a3a12;color:#ffd98a}
+.v88-warn .sw-q{background:#0f1115;padding:8px 10px;box-shadow:inset 3px 0 0 #ed4245}
+.v88-warn .sw-q small{display:block;color:#949ba4;font-size:11px;margin-bottom:3px}
+.v88-warn .sw-q p{margin:0;font:500 13px/1.4 var(--font-ui);color:#dbdee1;word-break:break-word}
+.v88-warn p{margin:0;font:400 13.5px/1.45 var(--font-ui)}
+.v88-warn .sw-note{font-size:12px;color:#949ba4}
+.v88-warn .sw-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+@media (prefers-reduced-motion:reduce){.v88-warn{animation:none}}
 /* ===== v87 installable apps: desktop title bar, Get the App page ===== */
 .v87-titlebar{display:none}
 html.native-desktop{--tbh:32px}
@@ -5766,6 +5837,94 @@ html.native-mobile #btnInstallRail{display:none!important}
 <!-- Order matters -->
 <script>
 /* config.js — settings you may change when you deploy. */
+
+/* v88 PH.CamFX: camera look (flip, enhance, brightness, filters). The raw camera goes through a canvas and comes out as a
+   new video track, so what YOU see is exactly what others will see. [WEBRTC] publish fx.stream (not the raw camera).
+   Cost: one or two drawImage per frame at <=960 px wide (GPU canvas); 15 fps on low-power devices. */
+(function () {
+  const PH = window.PH = window.PH || {};
+  const KEY = 'pixelhang.camfx.v1';
+  const FILTERS = [
+    ['none', 'Normal', ''], ['warm', 'Warm', 'sepia(.22) saturate(1.2) hue-rotate(-8deg)'], ['cool', 'Cool', 'saturate(1.08) hue-rotate(14deg) brightness(1.03)'],
+    ['vivid', 'Vivid', 'saturate(1.5) contrast(1.1)'], ['night', 'Low light', 'brightness(1.45) contrast(1.08) saturate(1.1)'], ['soft', 'Soft', 'brightness(1.06) contrast(.92) saturate(1.05)'],
+    ['bw', 'B & W', 'grayscale(1) contrast(1.15)'], ['sepia', 'Retro', 'sepia(.75) contrast(1.05) saturate(1.1)'], ['pixel', 'Pixel', 'saturate(1.25) contrast(1.05)']
+  ];
+  const SW = { none: 'linear-gradient(90deg,#e0a176,#7aa7d9 55%,#5fbf8f)', warm: 'linear-gradient(90deg,#f2a65a,#e0b07a 55%,#c9a46a)', cool: 'linear-gradient(90deg,#8fb7e6,#7aa7d9 55%,#5fb3bf)',
+    vivid: 'linear-gradient(90deg,#ff8a3d,#3d8bff 55%,#2ed47a)', night: 'linear-gradient(90deg,#f6d7b8,#cfe0f5 55%,#c3f0da)', soft: 'linear-gradient(90deg,#edc3a6,#b5cbe6 55%,#acd9c0)',
+    bw: 'linear-gradient(90deg,#c8c8c8,#8a8a8a 55%,#5a5a5a)', sepia: 'linear-gradient(90deg,#c9a27a,#a88664 55%,#8a6d50)', pixel: 'repeating-linear-gradient(90deg,#e0a176 0 6px,#7aa7d9 6px 12px,#5fbf8f 12px 18px)' };
+  const def = { flip: true, enhance: false, bright: 0, filter: 'none' };
+  let st = Object.assign({}, def);
+  try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v && typeof v === 'object') st = { flip: !!v.flip, enhance: !!v.enhance,
+    bright: Math.max(-30, Math.min(30, Number(v.bright) || 0)), filter: FILTERS.some(f => f[0] === v.filter) ? v.filter : 'none' }; } catch (e) { /* storage blocked */ }
+  const subs = new Set();
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ } subs.forEach(f => { try { f(st); } catch (e) { /* ui gone */ } }); };
+  const canFilter = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(1px)'; return c.filter === 'blur(1px)'; } catch (e) { return false; } })();
+  /** CSS/canvas filter string for the current look (without the smoothing pass). */
+  function filterStr(o = st) {
+    const f = (FILTERS.find(x => x[0] === o.filter) || FILTERS[0])[2];
+    const parts = [];
+    if (o.enhance) parts.push('brightness(1.07) contrast(1.08) saturate(1.15)');
+    if (o.bright) parts.push(`brightness(${(1 + o.bright / 100).toFixed(2)})`);
+    if (f) parts.push(f);
+    return parts.join(' ') || 'none';
+  }
+  /** Wraps a raw camera stream. Returns { stream, stop }. Falls back to the raw stream if the canvas route is unavailable. */
+  function process(raw) {
+    const track = raw && raw.getVideoTracks()[0];
+    const cv = document.createElement('canvas');
+    if (!track || typeof cv.captureStream !== 'function') return { stream: raw, stop() {}, raw: true };
+    const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.srcObject = raw; vid.play().catch(() => {});
+    const ctx = cv.getContext('2d', { alpha: false });
+    const small = document.createElement('canvas'), sctx = small.getContext('2d');
+    const low = document.documentElement.classList.contains('dev-lowfx') || document.documentElement.classList.contains('dev-phone');
+    const fps = low ? 15 : 24;
+    const out = cv.captureStream(fps);
+    let alive = true, timer = 0, lastW = 0;
+    function draw() {
+      if (!alive) return;
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      if (vw && vh) {
+        const maxW = low ? 640 : 960, w = Math.min(maxW, vw), h = Math.round(vh * w / vw);
+        if (w !== lastW) { cv.width = w; cv.height = h; lastW = w; }
+        ctx.save();
+        if (st.flip) { ctx.translate(w, 0); ctx.scale(-1, 1); }
+        const f = filterStr();
+        if (st.filter === 'pixel') {   // chunky pixels: draw tiny, scale up without smoothing
+          const pw = Math.max(48, Math.round(w / 9)), ph = Math.round(h * pw / w);
+          small.width = pw; small.height = ph; sctx.imageSmoothingEnabled = true; sctx.drawImage(vid, 0, 0, pw, ph);
+          ctx.imageSmoothingEnabled = false; if (canFilter) ctx.filter = f; ctx.drawImage(small, 0, 0, w, h); ctx.imageSmoothingEnabled = true;
+        } else {
+          if (canFilter) ctx.filter = f;
+          ctx.drawImage(vid, 0, 0, w, h);
+          if (st.enhance && canFilter && !low) {   // gentle smoothing pass (soft skin, less noise)
+            ctx.globalAlpha = 0.3; ctx.filter = f + ' blur(1.4px)'; ctx.drawImage(vid, 0, 0, w, h); ctx.globalAlpha = 1;
+          }
+        }
+        ctx.filter = 'none';
+        ctx.restore();
+      }
+      schedule();
+    }
+    function schedule() {
+      if (!alive) return;
+      if (vid.requestVideoFrameCallback && !document.hidden) vid.requestVideoFrameCallback(() => { timer = setTimeout(draw, 0); });
+      else timer = setTimeout(draw, 1000 / fps);   // background tabs: keeps sending frames
+    }
+    draw();
+    const outTrack = out.getVideoTracks()[0];
+    return {
+      stream: out, raw: false,
+      stop() { alive = false; clearTimeout(timer); try { vid.pause(); } catch (e) { /* gone */ } vid.srcObject = null; if (outTrack) outTrack.stop(); }
+    };
+  }
+  PH.CamFX = {
+    FILTERS, SW, canFilter, process, filterStr,
+    get: () => Object.assign({}, st),
+    set(patch) { Object.assign(st, patch || {}); st.bright = Math.max(-30, Math.min(30, Number(st.bright) || 0)); if (!FILTERS.some(f => f[0] === st.filter)) st.filter = 'none'; save(); },
+    reset() { st = Object.assign({}, def); save(); },
+    on(fn) { subs.add(fn); return () => subs.delete(fn); }
+  };
+})();
 (function () {
   window.PH = window.PH || {};
   window.PH.config = {
@@ -5776,6 +5935,11 @@ html.native-mobile #btnInstallRail{display:none!important}
     // v87 installers: your GitHub 'owner/repo' whose Releases hold PixelHang-Setup.exe, PixelHang.dmg, PixelHang.AppImage and
     // PixelHang.apk (built by .github/workflows/build-apps.yml in the PixelHang-Apps kit). Empty = download buttons show 'Soon'.
     downloads: { github: 'Astrazenika/pixelhang' },
+    /* v88 sandbox bots: the simulated players that fill rooms before the real server exists. OFF for the public beta,
+       so nobody mistakes a bot for a real person. Test switch: localStorage 'pixelhang.bots' = '1' turns them back on.
+       The MM Bot (escrow booth) and the Security Bot are system helpers, not players, and are not affected.
+       [FIREBASE] with the live server there are no bots at all: everyone in a room is a real account. */
+    sandboxBots: false,
     /* v87 BETA TEST: while enabled, almost every cosmetic (avatar items, theme sets, effects, profile covers, room decor)
        is FREE to wear: nothing is bought, coins are untouched, and your real purchases are kept apart. Still earned the
        normal way: Exclusive items and Season-pass rewards. Turning beta off brings the prices back; what you bought
@@ -5802,7 +5966,7 @@ html.native-mobile #btnInstallRail{display:none!important}
       spam: { burst: 4, burstMs: 10000, repeat: 3, repeatMs: 60000 },
       anomaly: { coinJump: 3000, coinWindowMs: 60000, casinoWin10m: 500000, topupBigHour: 3 },
       casino: { flipGraceMs: 20000, flippingMs: 30000, busyMs: 20000, uiMs: 15000, minesIdleH: 6 },
-      patrol: { on: true, popup: true, speed: 2.1, stanceMs: 5500, cooldownMs: 8000, demoFlags: true }
+      patrol: { on: true, popup: true, speed: 2.1, stanceMs: 5500, cooldownMs: 8000, demoFlags: true, mode: 'onflag', visibleMs: 30000 }   // v88: only shows up on a red flag, gone within 30 s, never follows anyone
     },
     casino: {
       currency: 'CT', minAge: 18, minBet: 10, maxBet: 100000, maxPayout: 5000000,
@@ -5817,7 +5981,10 @@ html.native-mobile #btnInstallRail{display:none!important}
     }
   };
   // v87 testing aid: localStorage 'pixelhang.betaOff' = '1' runs the normal (paid) economy on this device
-  try { if (localStorage.getItem('pixelhang.betaOff') === '1') window.PH.config.beta.enabled = false; } catch (e) { /* storage blocked */ }
+  try { if (localStorage.getItem('pixelhang.betaOff') === '1') window.PH.config.beta.enabled = false; } catch (e) { /* storage blocked */ }  // v88 sandbox bots switch (see sandboxBots above)
+  let botsFlag = !!window.PH.config.sandboxBots;
+  try { if (localStorage.getItem('pixelhang.bots') === '1') botsFlag = true; } catch (e) { /* storage blocked */ }
+  window.PH.botsOn = () => botsFlag;
 })();
 </script>
 <script>
@@ -9629,6 +9796,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     }
     /** Sample player rooms, each hosted by a bot sitting inside (+ a few guests). */
     _seedUserRooms(s, pool, n) {
+      if (!PH.botsOn()) return;   // v88: no fake player rooms hosted by bots
       const h0 = strHash(s.id + 'ur');
       for (let i = 0; i < n; i++) {
         if (this.roomCount(s) >= MAX_ROOMS_PER_SERVER) break;   // v50: seeds respect the 10-room cap too
@@ -10065,7 +10233,7 @@ html.native-mobile #btnInstallRail{display:none!important}
         ['Hand-drawn pixel portrait', 2500, 'Art'], ['Custom room theme commission', 4000, 'Services'],
         ['Neon Boots + Cyber Visor set', 1500, 'Bundles'], ['Animated name-tag design', 600, 'Art'],
         ['Room decorating help (1 hr)', 1000, 'Services'], ['Starter outfit bundle', 450, 'Bundles']];
-      this.listings = items.map(([title, priceCents, category], i) => {
+      this.listings = !bots.length ? [] : items.map(([title, priceCents, category], i) => {   // v88: bots off = no fake listings
         const b = bots[i % bots.length];
         return { id: 'ls-seed-' + i, title, priceCents, category, game: null, ts: Date.now() - i * 1500000,
           seller: { id: b.id, name: b.username, serial: b.serial, config: b.config } };
@@ -10073,7 +10241,8 @@ html.native-mobile #btnInstallRail{display:none!important}
       // v37: per-game listings, owned by the traders in that game's room
       const hub = this.servers.find(v => v.kind === 'market');
       GAMES.forEach(g => {
-        const room = hub && hub.rooms.find(r => r.game === g.id), traders = room ? Array.from(room.users.values()) : bots;
+        const room = hub && hub.rooms.find(r => r.game === g.id), traders = room ? Array.from(room.users.values()).filter(u => u.isBot) : bots;
+        if (!traders.length) return;
         (GAME_SEED[g.id] || []).forEach(([title, priceCents, category], i) => {
           const b = traders[i % traders.length];
           this.listings.push({ id: `ls-${g.id}-${i}`, title, priceCents, category, game: g.id, ts: Date.now() - (i * 7 + 3) * 600000,
@@ -10779,6 +10948,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     }
 
     _addBot(room, name, extra = {}) {
+      const botsOn = PH.botsOn();
       const bot = {
         id: 'bot-' + name + '-' + rand(1e9).toString(36), serial: this._newSerial(), username: name, config: Avatar.randomConfig(),
         status: pick(['online', 'online', 'online', 'idle', 'dnd']),
@@ -10803,7 +10973,7 @@ html.native-mobile #btnInstallRail{display:none!important}
         const k = pick(['valorant', 'dota2', 'roblox', 'ros']), G = LFG_GAMES[k];
         bot.activeGame = { id: k, name: G.label, color: G.color, source: 'companion', since: Date.now() - rand(3600000) };
       }
-      room.users.set(bot.id, bot);
+      if (botsOn) room.users.set(bot.id, bot);   // v88: bots off = a detached record nobody sees (callers stay safe)
       return bot;
     }
 
@@ -10987,10 +11157,19 @@ html.native-mobile #btnInstallRail{display:none!important}
          signal public flags {mic,cam,share} in /presence/{sid}/{uid}/voice so others can show icons + subscribe */
     async startCam() {
       if (this.cam) return this.cam;
-      this.cam = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints('cam') });
+      const raw = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints('cam') });
+      this.camRaw = raw;
+      // v88 camera look: flip / enhance / filters are baked into the track others receive. [WEBRTC] publish this.cam
+      try { this.camFx = PH.CamFX ? PH.CamFX.process(raw) : null; } catch (e) { this.camFx = null; }
+      this.cam = this.camFx ? this.camFx.stream : raw;
       return this.cam;
     }
-    stopCam() { if (this.cam) this.cam.getTracks().forEach(t => t.stop()); this.cam = null; }
+    stopCam() {
+      if (this.camFx) { try { this.camFx.stop(); } catch (e) { /* already stopped */ } this.camFx = null; }
+      if (this.camRaw) this.camRaw.getTracks().forEach(t => t.stop());
+      if (this.cam) this.cam.getTracks().forEach(t => t.stop());
+      this.cam = null; this.camRaw = null;
+    }
     /** onEnded fires when the browser's own "Stop sharing" bar is used. */
     async startScreen(onEnded) {
       if (this.screen) return this.screen;
@@ -24378,6 +24557,54 @@ html.native-mobile #btnInstallRail{display:none!important}
     return null;
   }
   let alertSeq = 0;
+  /* v88 Security warning: when the Security Bot catches YOU, a warning card tells you exactly what the violation was,
+     shows the words that were flagged, and what to do instead. "I understand" unlocks after 3 s so it is read.
+     Count = your warnings for this kind in the last 30 days (this device). [FIREBASE] the live moderation function writes
+     /users/{uid}/warnings/{id} {kind, text, ts}; the client shows this card from that (same text, never the staff notes). */
+  const WARN = {
+    threat: { t: 'Threats are not allowed', why: 'Threatening someone, or saying you will hack, scam, dox or leak their info, is against the rules, even as a joke.', fix: 'If someone is bothering you, use Block or Report instead.' },
+    offescrow: { t: 'Trading outside the Escrow Booth', why: 'Asking to pay or trade outside the Escrow Booth (GCash, bank, "send first", "no middleman") is how most scams start.', fix: 'Keep every trade inside the Escrow Booth. Never send first.' },
+    phishing: { t: 'Asking for or sharing private codes', why: 'Passwords, OTPs, verification codes, seed phrases and "free coins / robux" links are used to steal accounts.', fix: 'Never ask for or share these. PixelHang staff will never ask for them.' },
+    abuse: { t: 'Abusive language', why: 'Insulting or cursing at people is not allowed in PixelHang.', fix: 'Keep it friendly. If you are upset, take a break or use Block.' },
+    spam: { t: 'Spam', why: 'Sending a lot of messages very fast, or the same message again and again, is spam.', fix: 'Slow down and send one message at a time.' }
+  };
+  const WARN_KINDS = new Set(Object.keys(WARN));
+  const warnUi = { el: null, timer: 0 };
+  function showSecWarning(kind, text) {
+    const W = WARN[kind]; if (!W) return false;
+    const K = KIND[kind] || { label: kind, sev: 'med' };
+    const now = Date.now(), hist = (platform.storage.get('secwarn.v1', []) || []).filter(x => x && now - x.ts < 30 * DAY).slice(-50);
+    hist.push({ k: kind, ts: now }); platform.storage.set('secwarn.v1', hist);
+    const nKind = hist.filter(x => x.k === kind).length;
+    const mk = (tag, cls, tx) => { const e = document.createElement(tag); if (cls) e.className = cls; if (tx != null) e.textContent = tx; return e; };
+    if (!warnUi.el) {
+      const ov = mk('div', 'overlay v88-warn-ov'); ov.id = 'secWarn'; ov.hidden = true;
+      document.body.appendChild(ov); warnUi.el = ov;
+    }
+    const ov = warnUi.el; ov.textContent = '';
+    const m = mk('div', 'modal small-modal v88-warn ' + (K.sev === 'high' ? 'high' : 'med')); m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'swTitle');
+    const head = mk('div', 'sw-head'); head.append(mk('span', 'sw-ic', '🛡️'));
+    const ht = mk('div'); ht.append(mk('small', 'sw-k', 'SECURITY WARNING')); const h = mk('h3', '', W.t); h.id = 'swTitle'; ht.append(h); head.append(ht);
+    m.append(head);
+    const badge = mk('div', 'sw-badges'); badge.append(mk('span', 'sw-b ' + (K.sev === 'high' ? 'red' : 'amb'), K.sev === 'high' ? 'Serious' : 'Warning'), mk('span', 'sw-b', K.label));
+    if (nKind > 1) badge.append(mk('span', 'sw-b amb', `${nKind}× in 30 days`));
+    m.append(badge);
+    if (text) { const q = mk('div', 'sw-q'); q.append(mk('small', '', 'What was flagged'), mk('p', '', '“' + botClean(text, 160) + '”')); m.append(q); }
+    m.append(mk('p', 'sw-why', W.why));
+    const fx = mk('p', 'sw-fix'); fx.append(mk('b', '', 'What to do: '), document.createTextNode(W.fix)); m.append(fx);
+    m.append(mk('p', 'sw-note', nKind >= 3 ? 'You have been warned several times. Staff can review this and may mute or suspend your account.' : 'This was saved for staff review. Repeated violations can lead to a mute or suspension.'));
+    const acts = mk('div', 'sw-acts');
+    const appeal = mk('button', 'btn', 'I think this is a mistake'); appeal.type = 'button';
+    appeal.onclick = () => { ov.hidden = true; try { PH.app_v87.openFeedback(); } catch (e) { /* feedback unavailable */ } };
+    const okb = mk('button', 'btn primary', 'I understand (3)'); okb.type = 'button'; okb.disabled = true;
+    okb.onclick = () => { ov.hidden = true; };
+    acts.append(appeal, okb); m.append(acts);
+    ov.append(m); ov.hidden = false;
+    clearInterval(warnUi.timer); let left = 3;
+    warnUi.timer = setInterval(() => { left--; if (left > 0) okb.textContent = `I understand (${left})`; else { clearInterval(warnUi.timer); okb.disabled = false; okb.textContent = 'I understand'; okb.focus(); } }, 1000);
+    try { sfx.play('siren', { key: 'siren' }); } catch (e) { /* no sound */ }
+    return true;
+  }
   /** Records a red flag (merged with the same player + kind inside 60 s) and calls the patrol bot. */
   function flag({ kind, who, where, text, source, ticketId = null, popup = true }) {
     const K = KIND[kind] || { k: kind, label: kind, sev: 'med', say: '' }, now = Date.now();
@@ -24395,6 +24622,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     bot.log(`Flagged ${whoRec.name}: ${K.label}${where ? ' · ' + where : ''}`, 'alert');
     bot.save();
     if (popup && whoRec.id) PH.SecurityBot.respond(whoRec.id, kind);
+    if (whoRec.id && whoRec.id === net.userId && WARN[kind] && (!same || now - (same.warnedAt || 0) > 60000)) { a.warnedAt = now; showSecWarning(kind, text); }   // v88: tell the player what they did
     if (!$('modModal').hidden) renderMod();
     return a;
   }
@@ -24553,8 +24781,12 @@ html.native-mobile #btnInstallRail{display:none!important}
       const r = room();
       if (!r || !bot.s.on || !P().on) { if (sec.list.length) sec.list = []; sec.roomRef = r; return; }
       if (sec.roomRef !== r) { sec.roomRef = r; sec.list = []; sec.spawnAt = now + 650; sec.unit.alert = null; sec.unit.path = []; }   // after the renderer's room-change clear
-      if (!sec.list.length) { if (now >= sec.spawnAt) { sec.spawnAt = now + 3000; secSpawn(r); } return; }
+      const onFlag = P().mode !== 'always';   // v88 'onflag': hidden until a red flag, then gone within visibleMs
+      if (!sec.list.length) { if (!onFlag && now >= sec.spawnAt) { sec.spawnAt = now + 3000; secSpawn(r); } return; }
       const u = sec.unit;
+      if (onFlag && now >= (sec.showUntil || 0)) {   // v88: time is up: dissolve and stay hidden
+        renderer.vanish(u); sec.list = []; u.alert = null; u.path = []; dirty = true; return;
+      }
       if (!Number.isFinite(u.x) || !Number.isFinite(u.y) || !Room.inside(Math.round(u.x), Math.round(u.y), r.theme)) { secSpawn(r); return; }
       u.near = false; u.nearLift = 20;
       for (const o of r.users.values()) if (Math.abs(o.x - u.x) < 1.3 && Math.abs(o.y - u.y) < 1.3) {
@@ -24566,6 +24798,7 @@ html.native-mobile #btnInstallRail{display:none!important}
         const t = r.users.get(u.alert.targetId);
         if (t && !u.path.length) {
           faceTo(u, t.x, t.y);
+          if (onFlag) { /* v88: stays on its spot, never follows anyone */ } else
           // the player walked off: follow to a free tile beside them (max every 700 ms)
           if (Math.max(Math.abs(t.x - u.x), Math.abs(t.y - u.y)) > 1.6 && now - (sec.followAt || 0) > 700) {
             sec.followAt = now;
@@ -24581,6 +24814,7 @@ html.native-mobile #btnInstallRail{display:none!important}
         else if (now - sec.seen.at > 2500) { u.path = []; secUnstuck('frozen walk'); }
       } else if (!alerting && now > sec.idleUntil) {
         if (Math.random() < 0.3) { u.dir = DIRS[Math.floor(Math.random() * 4)]; sec.idleUntil = now + 1400 + Math.random() * 1600; }   // look around
+        else if (onFlag) { u.dir = DIRS[Math.floor(Math.random() * 4)]; sec.idleUntil = now + 1400 + Math.random() * 1600; }   // v88: looks around, no wandering
         else { secWander(r, now); sec.seen = { x: u.x, y: u.y, at: now }; sec.idleUntil = now + 2200 + Math.random() * 3000; }
       }
     },
@@ -24614,12 +24848,13 @@ html.native-mobile #btnInstallRail{display:none!important}
       renderer.teleportIn('secbot', now);       // …and pop in beside the player
       faceTo(u, t.x, t.y);
       u.alert = { kind, targetId: userId, until: now + P().stanceMs };
+      sec.showUntil = now + Math.max(P().stanceMs + 1000, Math.min(30000, P().visibleMs || 30000));   // v88: gone within 30 s
       const f = fxOf('secbot');
       f.bubble = { text: K.say || '⚠ SEC: This was flagged for staff.', until: now + P().stanceMs };
       fxOf(userId).react = { label: 'FLAG', color: '#ed4245', at: now, until: now + P().stanceMs };
       sec.idleUntil = now + P().stanceMs + 600;
       sfx.play('siren', { key: 'siren' });
-      if (userId === net.userId) toast(`🛡️ Security Bot: ${K.label || 'Red flag'} flagged for staff review.`, 'error');
+      if (userId === net.userId && !(PH.config.bot && PH.config.bot.warnCard === false) && !WARN_KINDS.has(kind)) toast(`🛡️ Security Bot: ${K.label || 'Red flag'} flagged for staff review.`, 'error');   // v88: the warning card covers chat flags
       bot.count('popups'); bot.log(`Security Bot responded to ${t.username} (${K.label || kind})`, 'alert');
       dirty = true;
       return true;
@@ -28045,6 +28280,173 @@ html.native-mobile #btnInstallRail{display:none!important}
   }
   PH.app_v87.renderIdeas = renderIdeas; PH.app_v87.postIdea = postIdea; PH.app_v87.voteIdea = voteIdea; PH.app_v87.ideas = () => ideaStore.s;
   PH.app_v87.openIdeas = () => PH.app_v75.openCommunity('ideas');
+
+  /* ===================== v88 CAM DOCK + CAMERA LOOK =====================
+     All cameras live in ONE dock: top-left strip (default), right-side column, or a small "📷 n on cam" pill.
+     It never covers the bottom dock, chat, zoom, toasts (top centre) or the Getting started card; tiles scroll
+     inside it, click a tile to make it bigger. Your tile has ⚙ Look: flip, enhance, brightness, 9 filters
+     (PH.CamFX bakes them into the track others will receive). Layout + look are saved on this device.
+     [WEBRTC] pc.ontrack (video) -> PH.CamDock.addPeer(uid, name, stream); peer leaves / cam off -> removePeer(uid).
+     Names are set with textContent only. */
+  const V88 = (() => {
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const LKEY = 'camdock.v1';
+    let layout = (platform.storage.get(LKEY, null) || {}).layout;
+    if (!['strip', 'side', 'mini'].includes(layout)) layout = 'strip';
+    const dock = mk('div', 'v88-cams'); dock.id = 'camDock'; dock.hidden = true; dock.setAttribute('aria-label', 'Cameras');
+    const bar = mk('div', 'vc-bar'); const n = mk('span', 'vc-n'); n.append(mk('i')); const nTx = mk('span', '', '0 on cam'); n.append(nTx);
+    const bStrip = mk('button', '', '▤'), bSide = mk('button', '', '▥'), bMini = mk('button', '', '—');
+    bStrip.title = 'Strip at the top'; bSide.title = 'Column on the right'; bMini.title = 'Hide the cameras (keep a small pill)';
+    [bStrip, bSide, bMini].forEach(b => { b.type = 'button'; b.setAttribute('aria-label', b.title); });
+    bar.append(n, bStrip, bSide, bMini);
+    const row = mk('div', 'vc-row');
+    dock.append(bar, row);
+    const stage = $('stage') || document.body;
+    stage.appendChild(dock);
+    // move your own camera tile into the dock (the screen-share tile stays where it was)
+    const selfTile = $('tileCam');
+    if (selfTile) {
+      selfTile.dataset.uid = 'me'; row.appendChild(selfTile);
+      const cap = selfTile.querySelector('figcaption');
+      if (cap) {
+        const txt = [...cap.childNodes].find(x => x.nodeType === 3); if (txt) txt.remove();
+        cap.append(mk('span', 'vc-name', 'You'));
+        const g = mk('button', 'vc-gear', '⚙ Look'); g.type = 'button'; g.id = 'camLookBtn'; g.title = 'Camera look: flip, enhance, filters'; g.setAttribute('aria-label', g.title);
+        g.onclick = e => { e.stopPropagation(); openFx(g); };
+        cap.append(g);
+      }
+    }
+    const peers = new Map();
+    function setLayout(l) {
+      layout = l; platform.storage.set(LKEY, { layout });
+      dock.classList.toggle('side', l === 'side'); dock.classList.toggle('mini', l === 'mini');
+      bStrip.setAttribute('aria-pressed', String(l === 'strip')); bSide.setAttribute('aria-pressed', String(l === 'side')); bMini.setAttribute('aria-pressed', String(l === 'mini'));
+      bMini.textContent = l === 'mini' ? '▢' : '—';
+      bMini.title = l === 'mini' ? 'Show the cameras' : 'Hide the cameras (keep a small pill)'; bMini.setAttribute('aria-label', bMini.title);
+      if (typeof fit === 'function') requestAnimationFrame(fit);
+    }
+    bStrip.onclick = () => setLayout('strip'); bSide.onclick = () => setLayout('side');
+    bMini.onclick = () => setLayout(layout === 'mini' ? 'strip' : 'mini');
+    row.addEventListener('click', e => {
+      const t = e.target.closest('.stile'); if (!t || e.target.closest('button')) return;
+      const was = t.classList.contains('big');
+      row.querySelectorAll('.stile.big').forEach(x => x.classList.remove('big'));
+      if (!was) t.classList.add('big');
+    });
+    function refresh() {
+      const tiles = [...row.querySelectorAll('.stile')].filter(t => !t.hidden);
+      dock.hidden = !tiles.length;
+      nTx.textContent = tiles.length + ' on cam';
+      document.documentElement.classList.toggle('cams-on', !!tiles.length);
+      fit();
+    }
+    /* keep the dock clear of the Getting started card, the zoom buttons and the joystick (they move per device) */
+    const vis = el => el && !el.hidden && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+    function fit() {
+      if (dock.hidden) return;
+      dock.style.top = ''; dock.style.maxWidth = ''; dock.style.maxHeight = '';
+      const sr = stage.getBoundingClientRect(); if (!sr.width) return;
+      let d = dock.getBoundingClientRect(), top = d.top;
+      const coach = $('coach'), zoom = document.querySelector('.zoom-ctl');
+      if (vis(coach)) { const c = coach.getBoundingClientRect(); if (c.bottom > top - 2 && c.top < top + 60 && c.right > d.left && c.left < d.right) top = c.bottom + 8; }
+      if (layout === 'side' && vis(zoom)) { const z = zoom.getBoundingClientRect(); if (z.bottom > top - 2 && z.top < top + 60 && z.right > d.left && z.left < d.right) top = Math.max(top, z.bottom + 8); }
+      if (top !== d.top) dock.style.top = (top - sr.top) + 'px';
+      d = dock.getBoundingClientRect();
+      if (layout !== 'side' && vis(zoom)) { const z = zoom.getBoundingClientRect(); if (z.top < d.bottom + 120 && z.bottom > d.top && z.left > d.left) dock.style.maxWidth = Math.max(140, Math.min(d.right, z.left - 10) - d.left) + 'px'; }
+      if (layout === 'side') {
+        let bottom = sr.bottom - 12;
+        const ctl = $('controls'); if (vis(ctl)) bottom = Math.min(bottom, ctl.getBoundingClientRect().top - 10);
+        document.querySelectorAll('.touch-pad, .touch-acts, #hudStack').forEach(x => { if (vis(x)) { const r = x.getBoundingClientRect(); if (r.right > d.left && r.left < d.right) bottom = Math.min(bottom, r.top - 10); } });
+        if (vis(zoom)) { const z = zoom.getBoundingClientRect(); if (z.right > d.left && z.left < d.right && z.top >= d.top) bottom = Math.min(bottom, z.top - 10); }
+        dock.style.maxHeight = Math.max(120, bottom - d.top) + 'px';
+      }
+    }
+    window.addEventListener('resize', () => requestAnimationFrame(fit));
+    setInterval(() => { if (!dock.hidden) fit(); }, 1500);
+    new MutationObserver(refresh).observe(row, { subtree: true, attributes: true, attributeFilter: ['hidden'], childList: true });
+    setLayout(layout); refresh();
+    function addPeer(uid, name, stream) {
+      if (!uid || uid === 'me') return null;
+      removePeer(uid);
+      const f = mk('figure', 'stile'); f.dataset.uid = String(uid);
+      const v = mk('video'); v.muted = true; v.playsInline = true; v.autoplay = true; v.srcObject = stream || null; if (stream) v.play().catch(() => {});
+      const cap = mk('figcaption'); cap.append(mk('span', 'st-dot cam'), mk('span', 'vc-name', String(name || 'Player').slice(0, 24)));
+      f.append(v, cap); row.appendChild(f); peers.set(String(uid), f);
+      return f;
+    }
+    function removePeer(uid) { const f = peers.get(String(uid)); if (!f) return; const v = f.querySelector('video'); if (v) v.srcObject = null; f.remove(); peers.delete(String(uid)); }
+    function setTalking(uid, on) { const f = uid === 'me' ? selfTile : peers.get(String(uid)); if (f) f.classList.toggle('talk', !!on); }
+    // your tile glows while you talk
+    setInterval(() => { if (selfTile && !selfTile.hidden) setTalking('me', audio.isSpeaking()); }, 250);
+    // drop remote tiles of people who left the room
+    net.on && net.on('leave', ev => { if (ev && ev.user) removePeer(ev.user.id); });
+
+    /* ---------- camera look popover ---------- */
+    const pop = mk('div', 'v88-fx'); pop.id = 'camFxPop'; pop.hidden = true; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Camera look');
+    document.body.appendChild(pop);
+    function sw(label, sub, checked, fn, id) {
+      const r = mk('label', 'fx-row'); const t = mk('span'); t.append(mk('b', '', label)); if (sub) t.append(mk('small', '', sub));
+      const s = mk('span', 'switch px-switch'); const i = mk('input'); i.type = 'checkbox'; i.checked = checked; i.id = id; i.setAttribute('aria-label', label);
+      i.onchange = () => fn(i.checked); s.append(i, mk('span')); r.append(t, s); return r;
+    }
+    /** Builds the look controls into `host` (used by the popover and the Settings pane). */
+    function buildLook(host) {
+      host.textContent = '';
+      const L = PH.CamFX.get(), pre = host.dataset.pre || 'fx';
+      host.append(sw('Flip / mirror', 'Turn your camera left ↔ right', L.flip, v => PH.CamFX.set({ flip: v }), pre + 'Flip'));
+      host.append(sw('Enhance', 'Brighter, clearer, smoother skin', L.enhance, v => PH.CamFX.set({ enhance: v }), pre + 'Enh'));
+      const br = mk('label', 'fx-row'); br.append(mk('b', '', '☀ Brightness'));
+      const rg = mk('input'); rg.type = 'range'; rg.min = '-30'; rg.max = '30'; rg.step = '2'; rg.value = String(L.bright); rg.id = pre + 'Bright'; rg.setAttribute('aria-label', 'Brightness');
+      const val = mk('small', '', (L.bright > 0 ? '+' : '') + L.bright);
+      rg.oninput = () => { val.textContent = (rg.value > 0 ? '+' : '') + rg.value; PH.CamFX.set({ bright: Number(rg.value) }); };
+      br.append(rg, val); host.append(br);
+      host.append(mk('div', 'fx-lab', 'Filter'));
+      const g = mk('div', 'fx-grid');
+      PH.CamFX.FILTERS.forEach(([id, name]) => {
+        const c = mk('button', 'fx-chip'); c.type = 'button'; c.dataset.f = id; c.setAttribute('aria-pressed', String(L.filter === id));
+        const i = mk('i'); i.style.background = PH.CamFX.SW[id] || ''; c.append(i, mk('span', '', name));
+        c.onclick = () => { PH.CamFX.set({ filter: id }); g.querySelectorAll('.fx-chip').forEach(x => x.setAttribute('aria-pressed', String(x === c))); };
+        g.append(c);
+      });
+      host.append(g);
+      if (!PH.CamFX.canFilter) host.append(mk('small', 'fx-note', 'This browser only supports Flip and Pixel. Use Chrome, Edge or the PixelHang app for every filter.'));
+      const foot = mk('div', 'fx-foot'); foot.append(mk('small', '', 'Everyone sees the same look as your preview.'));
+      const rs = mk('button', 'btn small', 'Reset'); rs.type = 'button'; rs.onclick = () => { PH.CamFX.reset(); buildLook(host); };
+      foot.append(rs); host.append(foot);
+    }
+    function openFx(anchor) {
+      if (!pop.hidden) { pop.hidden = true; return; }
+      pop.textContent = '';
+      const h = mk('h5'); h.append(mk('span', '', '🎨 Camera look'));
+      const x = mk('button', 'fx-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = () => { pop.hidden = true; };
+      h.append(x); pop.append(h);
+      const body = mk('div'); body.style.cssText = 'display:flex;flex-direction:column;gap:10px'; pop.append(body); buildLook(body);
+      pop.hidden = false;
+      const r = (anchor || selfTile).getBoundingClientRect();
+      const left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left));
+      let top = r.bottom + 8; if (top + pop.offsetHeight > window.innerHeight - 8) top = Math.max(8, r.top - pop.offsetHeight - 8);
+      pop.style.left = left + 'px'; pop.style.top = top + 'px';
+    }
+    document.addEventListener('pointerdown', e => { if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('#camLookBtn')) pop.hidden = true; }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) pop.hidden = true; });
+
+    // Settings → Camera: same controls under the preview, and the preview shows the look (CSS approximation)
+    const side = document.querySelector('#stCamTest') && document.querySelector('#stCamTest').closest('.st-camside');
+    const prev = $('stCamPrev');
+    if (side) { const box = mk('div', 'st-camfx'); box.dataset.pre = 'st'; box.style.cssText = 'display:flex;flex-direction:column;gap:8px'; side.appendChild(box); buildLook(box); }
+    function previewLook() {
+      const L = PH.CamFX.get();
+      if (prev) { prev.style.filter = PH.CamFX.filterStr(L) === 'none' ? '' : PH.CamFX.filterStr(L); prev.style.transform = L.flip ? 'scaleX(-1)' : ''; prev.style.imageRendering = L.filter === 'pixel' ? 'pixelated' : ''; }
+    }
+    PH.CamFX.on(previewLook); previewLook();
+
+    PH.CamDock = { addPeer, removePeer, setTalking, setLayout, layout: () => layout, el: dock, openLook: () => openFx($('camLookBtn')),
+      /** sandbox / screenshots only: fake colour-bar cameras so the layout can be checked without other players */
+      demo(count = 3) { for (let i = 0; i < count; i++) { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d');
+        x.fillStyle = ['#e0a176', '#7aa7d9', '#5fbf8f', '#b37ad9', '#d9c27a', '#d97a8f'][i % 6]; x.fillRect(0, 0, 320, 180); x.fillStyle = '#0006'; x.fillRect(0, 140, 320, 40);
+        addPeer('demo' + i, ['Mika', 'Jolo', 'Kai', 'Ria', 'Nico', 'Lia'][i % 6], c.captureStream ? c.captureStream(2) : null); } } };
+    return PH.CamDock;
+  })();
 
   PH.app_v64 = { announce, sendReact, onReact, daily, wearOutfit, rebuildSquad, squadOf: state.squadOf, openDaily };
   PH.app = { net, audio, music, me, walkTo, canHear, inVoiceRange, voiceVolume, toggleSit, renderer, economy, escrow, setAdmin, openRoomEditor, kickUser, openRoomChat, openProfile, addFriend, openMenu, openServerEditor, profile: () => profile,
