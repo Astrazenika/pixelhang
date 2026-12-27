@@ -29435,12 +29435,11 @@ html.native-mobile #btnInstallRail{display:none!important}
     busy = true; go.disabled = true; go.textContent = 'Creating…';
     const L = PH.Live;
     try {
-      if (!(await L.nameFree(user))) return setErr('That username is taken. Try another one.');
       await L.db.auth.remember(true);
       const u = await L.db.auth.signUp(email, pw);
+      await L.db.auth.verify();
       const res = await L.createProfile(u.uid, user);
       if (!res.ok) { mode = 'name'; fbUser = u; fbRender(); return setErr(res.reason); }
-      await L.db.auth.verify();
       fbUser = u; mode = 'verify'; fbRender();
     } catch (e) { setErr(fbErr(e)); }
     finally { busy = false; if (go.isConnected) { go.disabled = false; go.textContent = 'Create account'; } }
