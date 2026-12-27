@@ -27,7 +27,7 @@
     "directories": { "output": "dist", "buildResources": "build" },
     "files": ["main.js", "preload.js", "package.json", "app/**/*", "build/*.png", "build/*.ico"],
     "protocols": [{ "name": "PixelHang invite", "schemes": ["pixelhang"] }],
-    "publish": [{ "provider": "github", "releaseType": "prerelease" }],
+    "publish": [{ "provider": "github", "releaseType": "release" }],
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build/icon.ico",

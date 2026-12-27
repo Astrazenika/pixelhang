@@ -4582,6 +4582,22 @@ html.dev-phone .v88-fx{left:8px!important;right:8px;width:auto;bottom:calc(env(s
 .v88-warn .sw-note{font-size:12px;color:#949ba4}
 .v88-warn .sw-acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.v88-warn{animation:none}}
+/* v89 Add friends by ID / link */
+.v89-add{display:flex;flex-direction:column;gap:10px;background:#1a1c23;padding:12px 14px;margin:0 0 12px;box-shadow:0 -2px 0 0 #2b2f3a,0 2px 0 0 #2b2f3a,-2px 0 0 0 #2b2f3a,2px 0 0 0 #2b2f3a}
+.v89-add-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.v89-add-h b{font:700 14px/1.2 var(--font-title)}
+.v89-me{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.v89-id{display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:0}.v89-id small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.v89-code{font:700 17px/1.1 var(--font-mono,monospace);color:#ffd166;letter-spacing:.04em}
+.v89-form{display:flex;gap:8px}.v89-in{flex:1;min-width:0;background:#0f1115;color:#fff;border:0;padding:9px 10px;font:500 14px/1.2 var(--font-ui);box-shadow:inset 0 0 0 2px #2b2f3a}
+.v89-in:focus{outline:none;box-shadow:inset 0 0 0 2px #eba574}
+.v89-sent{display:flex;flex-direction:column;gap:4px}.v89-sent:empty{display:none}
+.v89-sent-h{font:600 10.5px/1 var(--font-head);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.v89-sent-r{display:flex;align-items:center;gap:8px;font-size:13px}.v89-sent-r code{color:#dbdee1}.v89-sent-r .btn{margin-left:auto}
+.v89-safe{font-size:11.5px}
+.v89-ask{max-width:380px;display:flex;flex-direction:column;gap:10px;text-align:center;padding:18px}
+.v89-ask-ic{font-size:34px}.v89-ask h3{margin:0;font:700 18px/1.2 var(--font-title)}.v89-ask p{margin:0;font-size:14px;line-height:1.45}
+.v89-ask .sw-acts{display:flex;gap:8px;justify-content:center}
+@media (max-width:480px){.v89-form{flex-direction:column}.v89-me .btn{flex:1}}
 /* ===== v87 installable apps: desktop title bar, Get the App page ===== */
 .v87-titlebar{display:none}
 html.native-desktop{--tbh:32px}
@@ -5869,7 +5885,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     return parts.join(' ') || 'none';
   }
   /** Wraps a raw camera stream. Returns { stream, stop }. Falls back to the raw stream if the canvas route is unavailable. */
-  function process(raw) {
+  function process(raw, opts = {}) {
     const track = raw && raw.getVideoTracks()[0];
     const cv = document.createElement('canvas');
     if (!track || typeof cv.captureStream !== 'function') return { stream: raw, stop() {}, raw: true };
@@ -5877,14 +5893,14 @@ html.native-mobile #btnInstallRail{display:none!important}
     const ctx = cv.getContext('2d', { alpha: false });
     const small = document.createElement('canvas'), sctx = small.getContext('2d');
     const low = document.documentElement.classList.contains('dev-lowfx') || document.documentElement.classList.contains('dev-phone');
-    const fps = low ? 15 : 24;
+    const fps = low ? 15 : 20;
     const out = cv.captureStream(fps);
     let alive = true, timer = 0, lastW = 0;
     function draw() {
       if (!alive) return;
       const vw = vid.videoWidth, vh = vid.videoHeight;
       if (vw && vh) {
-        const maxW = low ? 640 : 960, w = Math.min(maxW, vw), h = Math.round(vh * w / vw);
+        const maxW = low ? 480 : 640, w = Math.min(maxW, vw), h = Math.round(vh * w / vw);   // v89: 640 px is plenty for a tile
         if (w !== lastW) { cv.width = w; cv.height = h; lastW = w; }
         ctx.save();
         if (st.flip) { ctx.translate(w, 0); ctx.scale(-1, 1); }
@@ -5896,7 +5912,7 @@ html.native-mobile #btnInstallRail{display:none!important}
         } else {
           if (canFilter) ctx.filter = f;
           ctx.drawImage(vid, 0, 0, w, h);
-          if (st.enhance && canFilter && !low) {   // gentle smoothing pass (soft skin, less noise)
+          if (st.enhance && canFilter && !low && opts.smooth !== false) {   // gentle smoothing pass (soft skin, less noise)
             ctx.globalAlpha = 0.3; ctx.filter = f + ' blur(1.4px)'; ctx.drawImage(vid, 0, 0, w, h); ctx.globalAlpha = 1;
           }
         }
@@ -5917,8 +5933,30 @@ html.native-mobile #btnInstallRail{display:none!important}
       stop() { alive = false; clearTimeout(timer); try { vid.pause(); } catch (e) { /* gone */ } vid.srcObject = null; if (outTrack) outTrack.stop(); }
     };
   }
+  /** v89 cheap pixel preview: tiny canvas (1/9 size) scaled up with no smoothing, 15 fps. */
+  function pixelPreview(raw) {
+    const vid = document.createElement('video'); vid.muted = true; vid.playsInline = true; vid.srcObject = raw; vid.play().catch(() => {});
+    const small = document.createElement('canvas'), sctx = small.getContext('2d');
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { alpha: false });
+    if (typeof cv.captureStream !== 'function') return null;
+    const out = cv.captureStream(15); let alive = true, t = 0;
+    (function draw() {
+      if (!alive) return;
+      const vw = vid.videoWidth, vh = vid.videoHeight;
+      if (vw && vh) {
+        const W = 320, H = Math.round(vh * W / vw), pw = 48, ph = Math.max(1, Math.round(vh * pw / vw));
+        if (cv.width !== W) { cv.width = W; cv.height = H; }
+        small.width = pw; small.height = ph; sctx.drawImage(vid, 0, 0, pw, ph);
+        ctx.imageSmoothingEnabled = false; ctx.drawImage(small, 0, 0, W, H);
+      }
+      t = setTimeout(draw, 66);
+    })();
+    return { stream: out, stop() { alive = false; clearTimeout(t); vid.srcObject = null; out.getTracks().forEach(x => x.stop()); } };
+  }
   PH.CamFX = {
-    FILTERS, SW, canFilter, process, filterStr,
+    FILTERS, SW, canFilter, process, filterStr, pixelPreview,
+    /** CSS for a <video> preview: GPU filter + mirror (no canvas work). */
+    css(o = st) { const f = filterStr(o); return { filter: f === 'none' ? '' : f, transform: o.flip ? 'scaleX(-1)' : '' }; },
     get: () => Object.assign({}, st),
     set(patch) { Object.assign(st, patch || {}); st.bright = Math.max(-30, Math.min(30, Number(st.bright) || 0)); if (!FILTERS.some(f => f[0] === st.filter)) st.filter = 'none'; save(); },
     reset() { st = Object.assign({}, def); save(); },
@@ -5931,7 +5969,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     appName: 'PixelHang',
     // Web address where the app is hosted, e.g. 'https://yourname.github.io/pixelhang/'.
     // Used for invite links in the desktop app. In a browser the current address is used.
-    inviteBase: 'https://astrazenika.github.io/pixelhang/',
+    inviteBase: 'https://astrazenika.github.io/pixelhang/app/',   // v89: the homepage is the site root, the app lives in /app/
     // v87 installers: your GitHub 'owner/repo' whose Releases hold PixelHang-Setup.exe, PixelHang.dmg, PixelHang.AppImage and
     // PixelHang.apk (built by .github/workflows/build-apps.yml in the PixelHang-Apps kit). Empty = download buttons show 'Soon'.
     downloads: { github: 'Astrazenika/pixelhang' },
@@ -5940,6 +5978,7 @@ html.native-mobile #btnInstallRail{display:none!important}
        The MM Bot (escrow booth) and the Security Bot are system helpers, not players, and are not affected.
        [FIREBASE] with the live server there are no bots at all: everyone in a room is a real account. */
     sandboxBots: false,
+    sandboxAdminDefault: false,   // v89: new players are NOT admins. [FIREBASE] admin = verified custom claim only
     /* v87 BETA TEST: while enabled, almost every cosmetic (avatar items, theme sets, effects, profile covers, room decor)
        is FREE to wear: nothing is bought, coins are untouched, and your real purchases are kept apart. Still earned the
        normal way: Exclusive items and Season-pass rewards. Turning beta off brings the prices back; what you bought
@@ -11159,9 +11198,11 @@ html.native-mobile #btnInstallRail{display:none!important}
       if (this.cam) return this.cam;
       const raw = await navigator.mediaDevices.getUserMedia({ video: this.videoConstraints('cam') });
       this.camRaw = raw;
-      // v88 camera look: flip / enhance / filters are baked into the track others receive. [WEBRTC] publish this.cam
-      try { this.camFx = PH.CamFX ? PH.CamFX.process(raw) : null; } catch (e) { this.camFx = null; }
-      this.cam = this.camFx ? this.camFx.stream : raw;
+      // v89 camera look: your preview shows the look with GPU CSS filters (almost free). The canvas route
+      // (PH.CamFX.process) is only for the copy others receive. [WEBRTC] on the first peer: this.camFx = PH.CamFX.process(raw)
+      // and publish this.camFx.stream; stop it again when the last peer leaves. No peers yet = no extra work.
+      this.camFx = null;
+      this.cam = raw;
       return this.cam;
     }
     stopCam() {
@@ -17554,7 +17595,7 @@ html.native-mobile #btnInstallRail{display:none!important}
   // Admin role: ON by default for this player and remembered across refreshes / server and room switches.
   // Stored under 'adminRole' (new key, so an old "off" from the v9 test toggle doesn't carry over).
   // Settings → Admin role can still switch it off for testing. [FIREBASE] use the verified `admin` custom claim instead.
-  let isAdmin = platform.storage.get('adminRole', true) !== false;
+  let isAdmin = platform.storage.get('adminRole', PH.config.sandboxAdminDefault === true) === true;   // v89: OFF for new players in the public beta
   net.isAdmin = isAdmin;
 
   // ---------------- shared state ----------------
@@ -18133,10 +18174,13 @@ html.native-mobile #btnInstallRail{display:none!important}
     if (u.id === net.userId && pending) { const run = pending; pending = null; run(); }
   }
 
+  let roomMoving = false;   // v89: anyone walking this frame (the room paints at full speed only while something moves)
   function update(dt) {
     const r = room();
     if (!r) return;
+    roomMoving = false;
     r.users.forEach(u => {
+      if (u.path.length) roomMoving = true;
       // v74 jog: a long walk (more than 5 tiles left) eases up to 1.45x speed and back down near the end. Every client
       // runs the same rule on the same path, so it stays in sync with no extra network data.
       const want = u.path.length > 5 ? RUN_K : 1;
@@ -21066,7 +21110,9 @@ html.native-mobile #btnInstallRail{display:none!important}
   });
 
   // ---------------- loop ----------------
-  let last = performance.now(), lastUi = 0, lastPaint = 0;
+  let last = performance.now(), lastUi = 0, lastPaint = 0, lastInput89 = performance.now();
+  const perfCap = { v: false };   // v89: set by the adaptive check when this computer cannot hold ~45 FPS even at 1x
+  ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastInput89 = performance.now(); }, { passive: true, capture: true }));
   const winOpen = { v: false };   // v84: is any window (.overlay) open? kept by an observer, not queried per frame
   { const upd = () => { winOpen.v = !!document.querySelector('.overlay:not([hidden])'); };
     new MutationObserver(upd).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] }); upd(); }
@@ -21088,7 +21134,11 @@ html.native-mobile #btnInstallRail{display:none!important}
     if (talk !== lastSpeaking) { lastSpeaking = talk; T.presence.setSpeaking(talk); $('btnMic').classList.toggle('speaking', talk); }
     // v36 Battery Saver: 30 FPS paint · v84: while a window covers the room (dimmed behind it) the room paints at ~20 FPS,
     // which frees the CPU / GPU for the window's own animations on phones
-    const gap = winOpen.v ? (PH.Device && (PH.Device.kind === 'phone' || PH.Device.kind === 'land') ? 66 : 45) : PH.gfx.fps >= 60 ? 0 : 31;
+    // v89 smooth mode: nothing moving + no input for 2 s = the room paints at ~30 FPS (idle animations still play);
+    // the moment you click, type, drag or anyone walks it is back to full speed. Hidden window = no painting at all
+    // (the desktop app keeps running in the tray for voice, so this saves a lot of battery / GPU).
+    const idle = !roomMoving && now - lastInput89 > 2000 && !(PH.SecurityBot && PH.SecurityBot.units().length);
+    const gap = document.hidden ? 1e9 : winOpen.v ? (PH.Device && (PH.Device.kind === 'phone' || PH.Device.kind === 'land') ? 66 : 45) : (PH.gfx.fps >= 60 && !idle && !perfCap.v) ? 0 : 31;
     if (now - lastPaint >= gap) { lastPaint = now; renderer.render(now); }
     if (typeof perfTick === 'function') perfTick(now);   // v63 adaptive density (defined later in this module)
     boothSeatWatch();
@@ -21386,6 +21436,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     }
     stopSettingsMedia(); teardownMedia(); music.stop(); T.presence.leave();
     try { sessionStorage.removeItem('pixelhang.safetyAck'); } catch { /* private mode */ }
+    try { if (PH.Auth) PH.Auth.logout(); } catch { /* gate missing */ }   // v89: next open shows the log in screen
     setAdmin(false);   // elevated sandbox role never survives a log out
     $('settingsModal').hidden = true;
     toast('Logged out. See you soon!');
@@ -23809,7 +23860,7 @@ html.native-mobile #btnInstallRail{display:none!important}
   function perfTick(now) {
     if (perf.last) perf.ema += (Math.min(100, now - perf.last) - perf.ema) * 0.05;
     perf.last = now;
-    if (!coarse.matches || document.hidden || now < perf.checkAt) return;
+    if (document.hidden || now < perf.checkAt || now - lastPaint > 200) return;   // v89: every device, only while painting
     perf.checkAt = now + 2500;
     const v = renderer.view;
     if (perf.ema > 25 && v.dpr > 1 && perf.drops < 2) {
@@ -23818,6 +23869,9 @@ html.native-mobile #btnInstallRail{display:none!important}
       renderer.resize();
       perf.ema = 16.7; perf.checkAt = now + 4000;
       if (perf.drops === 1) toast('Graphics lowered a little for smoother play');
+    } else if (perf.ema > 28 && !perfCap.v && perf.drops >= 1 || (perf.ema > 30 && v.dpr <= 1 && !perfCap.v)) {
+      perfCap.v = true; perf.ema = 33; perf.checkAt = now + 6000;   // v89: last step: a steady 30 FPS beats a stuttery 40
+      toast('Smooth mode on: steady 30 FPS for this computer');
     }
   }
   document.addEventListener('visibilitychange', () => { perf.last = 0; });
@@ -28070,6 +28124,151 @@ html.native-mobile #btnInstallRail{display:none!important}
   }
   PH.app_v87 = { renderAppPane, DOWNLOADS, dlUrl, myOs };
 
+  /* v89 account -> profile: your account username is your name everywhere (the avatar editor shows it read-only).
+     [FIREBASE] /profiles/{uid}.username comes from the reserved /usernames entry, never from the client. */
+  function applyAccount(a, isNew) {
+    if (!a || !a.user) return;
+    const name = String(a.user).slice(0, 20);
+    const u = $('username'); if (u) { u.value = name; u.readOnly = true; u.title = 'Your username comes from your account'; }
+    if (profile.username !== name) {
+      profile.username = name;
+      saveProfile();
+      try { net.updateAvatarConfig(profile.username, profile.config); } catch (e) { /* not in a room yet */ }
+      dirty = true;
+    }
+    if (isNew) toast(`Welcome to PixelHang, ${name}! 🎉`);
+  }
+  PH.app_v89 = { applyAccount };
+  if (PH.Auth && PH.Auth.current()) applyAccount(PH.Auth.current(), false);
+  /* ===================== v89 ADD FRIENDS BY ID OR LINK =====================
+     Your Friend ID (#PH-1234) and your friend link (…/app/?add=PH-1234) live at the top of Find Friends and in your
+     profile. Paste an ID or a link to add someone. If they are not online right now the request waits in
+     "Sent requests" (you can cancel it). Opening someone's link (web, PC app, phone app) asks "Add … as a friend?".
+     [FIREBASE] /serials/{serial} -> uid, then /friendRequests/{toUid}/{fromUid} {name, serial, ts} (one per pair, rate
+     limited); the other side accepts from their Requests tab. Sandbox: requests to people on other devices are kept here
+     until the server goes live. All text via textContent. */
+  const V89F = (() => {
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const OUT = 'friendReqOut.v1';
+    const outList = () => (platform.storage.get(OUT, []) || []).filter(r => r && /^#PH-\d{4}$/.test(r.serial)).slice(0, 50);
+    const saveOut = l => platform.storage.set(OUT, l.slice(0, 50));
+    const idOnly = s => String(s || '').replace('#', '');
+    const base = () => { const b = (PH.config && PH.config.inviteBase) || ''; if (b) return b; return location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/[^/]*$/, '') : ''; };
+    const myLink = () => base() ? base() + '?add=' + idOnly(net.serial) : '';
+    /** "#PH-1234", "PH1234", "1234" or any link with add=PH-1234 / add/PH-1234 -> "#PH-1234" */
+    function parseId(raw) {
+      const t = String(raw || '').trim();
+      const m = t.match(/[?&]add=#?(?:PH-?)?(\d{4})\b/i) || t.match(/\/add\/#?(?:PH-?)?(\d{4})\b/i);
+      if (m) return '#PH-' + m[1];
+      return normSerial(t);
+    }
+    function send(raw) {
+      const serial = parseId(raw);
+      if (!serial) return { ok: false, reason: 'Enter a Friend ID like #PH-2313, or paste their friend link' };
+      if (serial === net.serial) return { ok: false, reason: "That's your own Friend ID" };
+      if (isFriend(serial)) return { ok: false, reason: `${serial} is already your friend`, already: true };
+      if (outList().some(r => r.serial === serial)) return { ok: false, reason: `You already sent ${serial} a request`, already: true };
+      const r = addFriend(serial);            // online right now (sandbox): added straight away
+      if (r.ok) { renderFriendsSafe(); return { ok: true, now: true, name: r.name, serial }; }
+      if (!/No player found/.test(r.reason)) return r;
+      const l = outList();
+      const today = l.filter(x => Date.now() - x.ts < 86400000).length;
+      if (today >= 30) return { ok: false, reason: 'You sent a lot of requests today. Try again tomorrow.' };
+      l.unshift({ serial, ts: Date.now() }); saveOut(l);
+      return { ok: true, now: false, serial };
+    }
+    function cancel(serial) { saveOut(outList().filter(r => r.serial !== serial)); refreshCards(); }
+    function renderFriendsSafe() { try { if (!$('profileModal').hidden) renderFriends(); } catch (e) { /* closed */ } }
+    async function copy(text, okMsg) {
+      try { await navigator.clipboard.writeText(text); toast(okMsg); }
+      catch (e) { const ta = mk('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(okMsg); } catch (e2) { toast('Copy failed: select it and copy', 'error'); } ta.remove(); }
+    }
+    const cards = new Set();
+    function card(compact) {
+      const c = mk('div', 'v89-add'); c.dataset.v89 = '1';
+      const h = mk('div', 'v89-add-h'); h.append(mk('b', '', '➕ Add friends'), mk('small', 'hint', 'Share your ID or link, or paste theirs'));
+      c.append(h);
+      const me = mk('div', 'v89-me');
+      const idBox = mk('div', 'v89-id'); idBox.append(mk('small', '', 'Your Friend ID'), mk('code', 'v89-code', net.serial || '#PH-????'));
+      const bId = mk('button', 'btn small', 'Copy ID'); bId.type = 'button'; bId.onclick = () => copy(net.serial, `Copied ${net.serial}`);
+      const bLink = mk('button', 'btn small primary', '🔗 Copy my link'); bLink.type = 'button'; bLink.disabled = !myLink();
+      bLink.onclick = () => copy(myLink(), 'Friend link copied: send it to your friend');
+      me.append(idBox, bId, bLink);
+      if (navigator.share && myLink()) { const bs = mk('button', 'btn small', 'Share'); bs.type = 'button'; bs.onclick = () => navigator.share({ title: 'Add me on PixelHang', text: `Add me on PixelHang! My ID is ${net.serial}`, url: myLink() }).catch(() => {}); me.append(bs); }
+      c.append(me);
+      const f = mk('form', 'v89-form'); f.autocomplete = 'off';
+      const i = mk('input'); i.maxLength = 300; i.placeholder = 'Friend ID (#PH-2313) or their link'; i.setAttribute('aria-label', 'Friend ID or link'); i.className = 'v89-in';
+      const go = mk('button', 'btn primary', 'Send request'); go.type = 'submit';
+      const msg = mk('p', 'pf-msg'); msg.hidden = true; msg.setAttribute('role', 'status');
+      f.append(i, go);
+      f.onsubmit = e => {
+        e.preventDefault();
+        const r = send(i.value);
+        msg.hidden = false; msg.className = 'pf-msg ' + (r.ok ? 'ok' : r.already ? '' : 'err');
+        msg.textContent = !r.ok ? r.reason : r.now ? `✓ ${r.name} (${r.serial}) added to your friends` : `✓ Request sent to ${r.serial}. They will see it when they are online.`;
+        if (r.ok) { i.value = ''; refreshCards(); }
+      };
+      i.addEventListener('input', () => { msg.hidden = true; });
+      c.append(f, msg);
+      const sent = mk('div', 'v89-sent'); c.append(sent);
+      if (!compact) c.append(mk('small', 'hint v89-safe', '🔒 Only share your ID with people you trust. Your email and phone number are never shown.'));
+      c._sent = sent; cards.add(c); fillSent(c);
+      return c;
+    }
+    function fillSent(c) {
+      const l = outList(), box = c._sent; box.textContent = '';
+      if (!l.length) return;
+      box.append(mk('small', 'v89-sent-h', `Sent requests (${l.length})`));
+      l.slice(0, 6).forEach(r => {
+        const row = mk('div', 'v89-sent-r'); row.append(mk('code', '', r.serial), mk('span', 'hint', 'waiting'));
+        const x = mk('button', 'btn small', 'Cancel'); x.type = 'button'; x.onclick = () => cancel(r.serial); row.append(x); box.append(row);
+      });
+    }
+    function refreshCards() { cards.forEach(c => fillSent(c)); }
+    // Find Friends tab: the card sits on top (re-added whenever the tab re-renders)
+    let findCard = null;   // one card, re-attached after each re-render (keeps what you typed and the message)
+    const keepTop = () => { const box = $('hubFind'); if (!box) return; if (!findCard) findCard = card(false); if (box.firstChild !== findCard) box.prepend(findCard); };
+    const hf = () => $('hubFind');
+    const obs = new MutationObserver(keepTop);
+    const hook = setInterval(() => { if (hf()) { obs.observe(hf(), { childList: true }); keepTop(); clearInterval(hook); } }, 500);
+    // Profile: the old serial-only box becomes the same card
+    const oldForm = $('friendForm');
+    if (oldForm) { const c = card(true); oldForm.hidden = true; oldForm.style.display = 'none'; oldForm.after(c); }   // old serial box kept hidden (older code still resets it)
+    // when someone accepts / you add them, a waiting request is cleared
+    setInterval(() => { const l = outList(), keep = l.filter(r => !isFriend(r.serial)); if (keep.length !== l.length) { saveOut(keep); refreshCards(); } }, 3000);
+
+    /* ---------- opening a friend link ---------- */
+    let askEl = null;
+    function ask(serial) {
+      if (!serial || serial === net.serial || isFriend(serial)) { if (serial && isFriend(serial)) toast(`${serial} is already your friend`); return; }
+      if (!askEl) { askEl = mk('div', 'overlay v89-ask-ov'); askEl.id = 'friendAsk'; document.body.appendChild(askEl); }
+      askEl.textContent = '';
+      const m = mk('div', 'modal small-modal v89-ask'); m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      m.append(mk('div', 'v89-ask-ic', '🤝'), mk('h3', '', 'Add a friend?'));
+      const p = mk('p'); p.append(document.createTextNode('Someone shared their PixelHang friend link. Send a friend request to '), mk('b', '', serial), document.createTextNode('?'));
+      m.append(p);
+      const a = mk('div', 'sw-acts');
+      const no = mk('button', 'btn', 'Not now'); no.type = 'button'; no.onclick = () => { askEl.hidden = true; };
+      const yes = mk('button', 'btn primary', 'Send request'); yes.type = 'button';
+      yes.onclick = () => { const r = send(serial); askEl.hidden = true; toast(!r.ok ? r.reason : r.now ? `${r.name} added to your friends 🎉` : `Request sent to ${serial}`, r.ok || r.already ? '' : 'error'); };
+      a.append(no, yes); m.append(a); askEl.append(m); askEl.hidden = false;
+    }
+    function fromUrl(u) { try { const s = parseId(String(u)); return /add[=/]/i.test(String(u)) ? s : null; } catch (e) { return null; } }
+    function whenIn(fn) {   // wait for log in + avatar creation before asking
+      const t = setInterval(() => {
+        const gate = document.getElementById('authGate');
+        if ((gate && !gate.hidden) || !profile.hasCreatedAvatar || document.querySelector('.overlay:not([hidden]):not(#friendAsk)')) return;
+        clearInterval(t); fn();
+      }, 600);
+    }
+    const s0 = fromUrl(location.search);
+    if (s0) { try { const u = new URL(location.href); u.searchParams.delete('add'); history.replaceState(null, '', u.pathname + (u.search || '') + u.hash); } catch (e) { /* file:// */ } whenIn(() => ask(s0)); }
+    if (PH.Native) { PH.Native.onDeepLink(u => { const s = fromUrl(u); if (s) whenIn(() => ask(s)); }); if (PH.Native.pendingLink) { const s = fromUrl(PH.Native.pendingLink); if (s) whenIn(() => ask(s)); } }
+    return { parseId, send, cancel, outList, myLink, card, ask };
+  })();
+  PH.app_v89.friends = V89F;
+
+
   /* =================== v87 BETA TEST =================== */
   const BETA = PH.config.beta || {};
   if (BETA.enabled) {
@@ -28439,6 +28638,26 @@ html.native-mobile #btnInstallRail{display:none!important}
       if (prev) { prev.style.filter = PH.CamFX.filterStr(L) === 'none' ? '' : PH.CamFX.filterStr(L); prev.style.transform = L.flip ? 'scaleX(-1)' : ''; prev.style.imageRendering = L.filter === 'pixel' ? 'pixelated' : ''; }
     }
     PH.CamFX.on(previewLook); previewLook();
+    // v89 your own tile: CSS look on the raw camera; Pixel = a tiny 15 fps canvas, only while Pixel is picked
+    const selfV = $('selfCam'); let pix = null;
+    function selfLook() {
+      if (!selfV) return;
+      const L = PH.CamFX.get(), c = PH.CamFX.css(L);
+      selfV.style.filter = c.filter; selfV.style.transform = c.transform;
+      const raw = audio.camRaw;
+      if (L.filter === 'pixel' && raw && raw.active) {
+        if (!pix) { pix = PH.CamFX.pixelPreview(raw); if (pix) { selfV.srcObject = pix.stream; selfV.play().catch(() => {}); } }
+      } else if (pix) { pix.stop(); pix = null; selfV.srcObject = raw && raw.active ? raw : null; if (raw && raw.active) selfV.play().catch(() => {}); }
+    }
+    PH.CamFX.on(selfLook);
+    // watch the camera turning on / off (srcObject changes): re-apply the look, drop the pixel canvas when it stops
+    setInterval(() => {
+      const raw = audio.camRaw;
+      if (pix && !(raw && raw.active)) { pix.stop(); pix = null; }
+      if (raw && raw.active && selfV && selfV.srcObject !== raw && !pix) selfLook();
+      else if (raw && raw.active && PH.CamFX.get().filter === 'pixel' && !pix) selfLook();
+      else if (selfV && raw && raw.active && selfV.style.transform !== PH.CamFX.css().transform) selfLook();
+    }, 700);
 
     PH.CamDock = { addPeer, removePeer, setTalking, setLayout, layout: () => layout, el: dock, openLook: () => openFx($('camLookBtn')),
       /** sandbox / screenshots only: fake colour-bar cameras so the layout can be checked without other players */
@@ -28452,6 +28671,269 @@ html.native-mobile #btnInstallRail{display:none!important}
   PH.app = { net, audio, music, me, walkTo, canHear, inVoiceRange, voiceVolume, toggleSit, renderer, economy, escrow, setAdmin, openRoomEditor, kickUser, openRoomChat, openProfile, addFriend, openMenu, openServerEditor, profile: () => profile,
     lfg: { open: openLfg, quickMatch, create: createLfg, leave: leaveLfg, filters: LFGF },
     phHub: { open: openHub, openDm, dms: () => dms, requests: () => reqs, simulateFriendRequest, simulateTradeRequest, simulateDmPing, acceptFriendReq, acceptTradeReq, declineReq }, startTrade, startTradeWith, openTicket, openSeller, openStall }; // handy for debugging
+})();
+</script>
+<script>
+/* ===================== v89 ACCOUNT GATE: log in / create account first, remembered on this device =====================
+   Opening PixelHang (web, PC app, phone app) shows this screen until you are signed in. "Remember me" keeps you signed
+   in on this device (localStorage); unchecked = this session only. Accounts use an email OR a phone number, a password
+   (PBKDF2-SHA256, 150k rounds, random salt; never stored as plain text) and a 6-digit verification code.
+   SANDBOX (no server yet): accounts live on this device only and the code is shown in a "Test inbox" box.
+   [FIREBASE] Email: createUserWithEmailAndPassword + sendEmailVerification (free) · signInWithEmailAndPassword ·
+     Google: signInWithPopup(GoogleAuthProvider) · Phone: signInWithPhoneNumber + RecaptchaVerifier (needs the Blaze plan,
+     billed per SMS) · persistence: setPersistence(browserLocal | browserSession) from the Remember me box ·
+     onAuthStateChanged decides whether this screen shows. Usernames are reserved in /usernames/{lower} by a transaction.
+   All user text goes in with textContent. */
+(function () {
+  const PH = window.PH = window.PH || {};
+  const AKEY = 'pixelhang.accounts.v1', SKEY = 'pixelhang.session.v1', LKEY = 'pixelhang.authLock';
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* blocked */ } } };
+  const ss = { get(k) { try { const v = sessionStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* blocked */ } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* blocked */ } } };
+  const accounts = () => ls.get(AKEY, {}) || {};
+  const enc = new TextEncoder();
+  const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  async function hashPw(pw, saltHex) {
+    if (!(crypto && crypto.subtle)) { let h = 0; for (const c of saltHex + pw) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'weak-' + h.toString(16); }
+    const salt = new Uint8Array(saltHex.match(/../g).map(x => parseInt(x, 16)));
+    const key = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 150000 }, key, 256));
+  }
+  const sha = async t => (crypto && crypto.subtle) ? hex(await crypto.subtle.digest('SHA-256', enc.encode(t))) : String(t.length);
+  const randHex = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+  /** email or PH/international phone -> { type, value } or null */
+  function parseLogin(raw) {
+    const t = String(raw || '').trim();
+    if (/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(t)) return { type: 'email', value: t.toLowerCase() };
+    const d = t.replace(/[\s()-]/g, '');
+    if (/^09\d{9}$/.test(d)) return { type: 'phone', value: '+63' + d.slice(1) };
+    if (/^\+?63 ?9\d{9}$/.test(d)) return { type: 'phone', value: '+' + d.replace(/^\+/, '') };
+    if (/^\+[1-9]\d{7,14}$/.test(d)) return { type: 'phone', value: d };
+    return null;
+  }
+  const mask = l => l.type === 'email' ? l.value.replace(/^(.{1,2}).*(@.*)$/, (m, a, b) => a + '***' + b) : l.value.slice(0, 4) + '•••••' + l.value.slice(-3);
+  const findByLogin = v => Object.values(accounts()).find(a => a.login === v) || null;
+  const findByUser = u => Object.values(accounts()).find(a => a.user.toLowerCase() === u.toLowerCase()) || null;
+  function session() {
+    const s = ss.get(SKEY) || ls.get(SKEY, null);
+    if (!s || !s.uid) return null;
+    const a = accounts()[s.uid];
+    if (!a || !a.verified) return null;
+    return { ...s, account: a };
+  }
+  function startSession(a, remember) {
+    const s = { uid: a.uid, user: a.user, at: Date.now(), remember: !!remember };
+    if (remember) ls.set(SKEY, s); else { ss.set(SKEY, s); try { localStorage.removeItem(SKEY); } catch (e) { /* blocked */ } }
+    return s;
+  }
+  function endSession() { ss.del(SKEY); try { localStorage.removeItem(SKEY); } catch (e) { /* blocked */ } }
+
+  // ---------------- UI ----------------
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const css = mk('style'); css.textContent = `
+  .ph-auth{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto;
+    background:radial-gradient(1200px 600px at 20% 10%,#3a2a5c 0,transparent 60%),radial-gradient(900px 500px at 90% 90%,#5c3a2a 0,transparent 55%),#0f1115;font-family:var(--font-ui,Inter,system-ui,sans-serif)}
+  .ph-auth[hidden]{display:none}
+  .ph-auth::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+  .pa-card{position:relative;width:min(440px,100%);background:#16181f;color:#dbdee1;padding:26px 26px 22px;display:flex;flex-direction:column;gap:14px;
+    box-shadow:0 -3px 0 0 #eba574,0 3px 0 0 #eba574,-3px 0 0 0 #eba574,3px 0 0 0 #eba574,0 24px 60px rgba(0,0,0,.55);animation:paIn .35s ease-out}
+  @keyframes paIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .pa-brand{display:flex;align-items:center;gap:10px}
+  .pa-logo{width:42px;height:42px;display:grid;place-items:center;background:#eba574;color:#1e1f22;font:700 15px/1 var(--font-title,monospace);box-shadow:0 -2px 0 0 #1e1f22 inset}
+  .pa-brand b{font:700 20px/1.1 var(--font-title,monospace);color:#fff}.pa-brand small{display:block;color:#949ba4;font-size:12px;margin-top:2px}
+  .pa-beta{margin-left:auto;font:400 9px/1 var(--font-badge,monospace);background:#3ecf8e;color:#0b2b1d;padding:4px 6px}
+  .pa-tabs{display:grid;grid-template-columns:1fr 1fr;background:#0f1115;padding:3px;gap:3px}
+  .pa-tabs button{border:0;background:transparent;color:#949ba4;font:600 13px/1 var(--font-head,sans-serif);padding:10px;cursor:pointer}
+  .pa-tabs button[aria-selected="true"]{background:#2d3446;color:#fff}
+  .pa-form{display:flex;flex-direction:column;gap:11px}
+  .pa-f{display:flex;flex-direction:column;gap:5px;font:600 11px/1 var(--font-head,sans-serif);letter-spacing:.04em;text-transform:uppercase;color:#b5bac1}
+  .pa-f input{font:500 15px/1.2 var(--font-ui,sans-serif);color:#fff;background:#0f1115;border:0;padding:11px 12px;outline:none;box-shadow:inset 0 0 0 2px #2b2f3a;text-transform:none;letter-spacing:0}
+  .pa-f input:focus{box-shadow:inset 0 0 0 2px #eba574}
+  .pa-f small{text-transform:none;letter-spacing:0;font:400 11.5px/1.3 var(--font-ui,sans-serif);color:#949ba4}
+  .pa-pw{position:relative;display:flex}.pa-pw input{flex:1;padding-right:56px}
+  .pa-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:#2b2f3a;color:#dbdee1;font:600 11px/1 var(--font-head,sans-serif);padding:6px 8px;cursor:pointer}
+  .pa-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#b5bac1}.pa-row input{width:17px;height:17px;accent-color:#eba574}
+  .pa-row a,.pa-link{color:#eba574;cursor:pointer;background:none;border:0;padding:0;font:inherit;text-decoration:underline}
+  .pa-go{border:0;background:#eba574;color:#1e1f22;font:700 15px/1 var(--font-head,sans-serif);padding:13px;cursor:pointer;box-shadow:0 -3px 0 0 #b9764a inset}
+  .pa-go:hover{background:#f2b78e}.pa-go:disabled{opacity:.55;cursor:wait}
+  .pa-or{display:flex;align-items:center;gap:10px;color:#6d7480;font-size:12px}.pa-or::before,.pa-or::after{content:"";flex:1;height:2px;background:#2b2f3a}
+  .pa-alt{border:0;background:#1e2230;color:#dbdee1;font:600 13.5px/1 var(--font-head,sans-serif);padding:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .pa-alt:disabled{opacity:.6;cursor:not-allowed}.pa-alt small{font-weight:500;color:#949ba4;font-size:11px}
+  .pa-err{min-height:0;color:#ff8a8c;font-size:13px;line-height:1.35}.pa-err:empty{display:none}
+  .pa-ok{color:#3ecf8e;font-size:13px}
+  .pa-inbox{background:#0f1115;padding:10px 12px;box-shadow:inset 3px 0 0 #f0b232;font-size:12.5px;line-height:1.45;color:#b5bac1}
+  .pa-inbox b{color:#fff;font:700 18px/1 var(--font-badge,monospace);letter-spacing:.2em}
+  .pa-code{font:700 24px/1 var(--font-badge,monospace)!important;letter-spacing:.45em;text-align:center}
+  .pa-foot{font-size:11.5px;color:#6d7480;line-height:1.45;text-align:center}
+  html.ph-locked body > *:not(.ph-auth):not(script):not(style){visibility:hidden}
+  @media (max-width:480px){.pa-card{padding:20px 16px 18px}.pa-brand b{font-size:18px}}
+  @media (prefers-reduced-motion:reduce){.pa-card{animation:none}}`;
+  document.head.appendChild(css);
+
+  const gate = mk('div', 'ph-auth'); gate.id = 'authGate'; gate.setAttribute('role', 'dialog'); gate.setAttribute('aria-modal', 'true'); gate.setAttribute('aria-label', 'Sign in to PixelHang');
+  const card = mk('div', 'pa-card'); gate.appendChild(card);
+  document.body.appendChild(gate);
+  let mode = 'login', pending = null, busy = false;
+
+  function brand() {
+    const b = mk('div', 'pa-brand'); b.append(mk('span', 'pa-logo', 'PH'));
+    const t = mk('div'); t.append(mk('b', '', 'PixelHang'), mk('small', '', 'Tambay, kwentuhan, bagong friends'));
+    b.append(t, mk('span', 'pa-beta', 'BETA')); return b;
+  }
+  function field(label, type, id, opts = {}) {
+    const f = mk('label', 'pa-f', label); const i = mk('input'); i.type = type; i.id = id; i.autocomplete = opts.ac || 'off'; if (opts.ph) i.placeholder = opts.ph;
+    if (opts.max) i.maxLength = opts.max; if (opts.mode) i.inputMode = opts.mode;
+    if (type === 'password') { const w = mk('span', 'pa-pw'); const e = mk('button', 'pa-eye', 'Show'); e.type = 'button'; e.setAttribute('aria-label', 'Show password');
+      e.onclick = () => { const s = i.type === 'password'; i.type = s ? 'text' : 'password'; e.textContent = s ? 'Hide' : 'Show'; }; w.append(i, e); f.append(w); }
+    else f.append(i);
+    if (opts.hint) f.append(mk('small', '', opts.hint));
+    return { f, i };
+  }
+  const errBox = () => { const e = mk('div', 'pa-err'); e.id = 'paErr'; e.setAttribute('role', 'alert'); return e; };
+  const setErr = t => { const e = document.getElementById('paErr'); if (e) e.textContent = t || ''; };
+  function tabs() {
+    const t = mk('div', 'pa-tabs'); t.setAttribute('role', 'tablist');
+    [['login', 'Log in'], ['signup', 'Create account']].forEach(([k, l]) => {
+      const b = mk('button', '', l); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(mode === k)); b.dataset.tab = k;
+      b.onclick = () => { mode = k; render(); }; t.append(b);
+    });
+    return t;
+  }
+  function googleBtn() {
+    const g = mk('button', 'pa-alt'); g.type = 'button'; g.id = 'paGoogle'; g.disabled = !PH.firebaseReady;
+    g.append(mk('span', '', 'G'), mk('span', '', 'Continue with Google'));
+    if (!PH.firebaseReady) g.append(mk('small', '', '· soon'));
+    g.onclick = () => { if (PH.firebaseReady && PH.firebaseAuth) PH.firebaseAuth.google(); };
+    return g;
+  }
+  function render() {
+    card.textContent = '';
+    card.append(brand());
+    if (mode === 'verify') return renderVerify();
+    if (mode === 'forgot') return renderForgot();
+    card.append(tabs());
+    const form = mk('form', 'pa-form'); form.noValidate = true;
+    if (mode === 'login') {
+      const L = field('Email or phone number', 'text', 'paLogin', { ac: 'username', ph: 'you@gmail.com or 09XX XXX XXXX', max: 120 });
+      const P = field('Password', 'password', 'paPass', { ac: 'current-password', max: 128 });
+      const r = mk('label', 'pa-row'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'paRemember'; cb.checked = true; r.append(cb, mk('span', '', 'Remember me on this device'));
+      const fg = mk('button', 'pa-link', 'Forgot password?'); fg.type = 'button'; fg.style.marginLeft = 'auto'; fg.onclick = () => { mode = 'forgot'; render(); }; r.append(fg);
+      const go = mk('button', 'pa-go', 'Log in'); go.type = 'submit'; go.id = 'paGo';
+      form.append(L.f, P.f, r, errBox(), go);
+      form.onsubmit = e => { e.preventDefault(); doLogin(L.i.value, P.i.value, cb.checked, go); };
+      card.append(form, mk('div', 'pa-or', 'or'), googleBtn());
+      const sw = mk('div', 'pa-foot'); sw.append(document.createTextNode('New here? ')); const l = mk('button', 'pa-link', 'Create an account'); l.type = 'button'; l.onclick = () => { mode = 'signup'; render(); }; sw.append(l); card.append(sw);
+      setTimeout(() => L.i.focus(), 30);
+    } else {
+      const U = field('Username', 'text', 'paUser', { ac: 'nickname', ph: 'e.g. Kai_Tambay', max: 20, hint: '3–20 letters, numbers, _ . -  (shown to everyone)' });
+      const L = field('Email or phone number', 'text', 'paLogin', { ac: 'username', ph: 'you@gmail.com or 09XX XXX XXXX', max: 120, hint: 'We send a code here to verify it is really you. Never shown to others.' });
+      const P = field('Password', 'password', 'paPass', { ac: 'new-password', max: 128, hint: 'At least 8 characters, with a letter and a number.' });
+      const P2 = field('Confirm password', 'password', 'paPass2', { ac: 'new-password', max: 128 });
+      const r = mk('label', 'pa-row'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'paAge'; r.append(cb, mk('span', '', 'I am 13 or older and I agree to keep PixelHang safe and respectful.'));
+      const go = mk('button', 'pa-go', 'Create account'); go.type = 'submit'; go.id = 'paGo';
+      form.append(U.f, L.f, P.f, P2.f, r, errBox(), go);
+      form.onsubmit = e => { e.preventDefault(); doSignup(U.i.value, L.i.value, P.i.value, P2.i.value, cb.checked, go); };
+      card.append(form, mk('div', 'pa-or', 'or'), googleBtn());
+      setTimeout(() => U.i.focus(), 30);
+    }
+    card.append(mk('div', 'pa-foot', PH.firebaseReady ? 'Your password is protected and never shown to anyone.' : 'Beta test mode: accounts are saved on this device until the PixelHang server goes live.'));
+  }
+  function sendCode(a) {
+    const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+    pending = { uid: a.uid, code, until: Date.now() + 10 * 60000, tries: 0, sentAt: Date.now() };
+    // [FIREBASE] email: sendEmailVerification(user) (link) · phone: confirmationResult = signInWithPhoneNumber(...)
+  }
+  function renderVerify() {
+    const a = accounts()[pending.uid];
+    const h = mk('div'); h.append(mk('b', '', 'Verify your account')); h.style.cssText = 'font:700 17px/1.2 var(--font-title,monospace);color:#fff';
+    card.append(h, mk('div', 'pa-foot', `We sent a 6-digit code to ${mask({ type: a.type, value: a.login })}.`));
+    if (!PH.firebaseReady) { const ib = mk('div', 'pa-inbox'); ib.id = 'paInbox'; ib.append(mk('span', '', '📬 Test inbox (beta only, no real email/SMS yet): your code is '), mk('b', '', pending.code)); card.append(ib); }
+    const form = mk('form', 'pa-form'); form.noValidate = true;
+    const C = field('Verification code', 'text', 'paCode', { ac: 'one-time-code', mode: 'numeric', max: 6, ph: '000000' }); C.i.classList.add('pa-code');
+    const go = mk('button', 'pa-go', 'Verify and continue'); go.type = 'submit'; go.id = 'paGo';
+    form.append(C.f, errBox(), go);
+    form.onsubmit = e => { e.preventDefault(); doVerify(C.i.value); };
+    const again = mk('button', 'pa-link', 'Send a new code'); again.type = 'button'; again.onclick = () => { if (Date.now() - pending.sentAt < 30000) return setErr('Wait 30 seconds before asking for a new code.'); sendCode(a); render(); };
+    const back = mk('button', 'pa-link', 'Back'); back.type = 'button'; back.onclick = () => { mode = 'login'; pending = null; render(); };
+    const r = mk('div', 'pa-row'); r.append(again, mk('span', '', '·'), back);
+    card.append(form, r);
+    setTimeout(() => C.i.focus(), 30);
+  }
+  function renderForgot() {
+    const h = mk('b', '', 'Reset your password'); h.style.cssText = 'font:700 17px/1.2 var(--font-title,monospace);color:#fff';
+    card.append(h, mk('div', 'pa-foot', PH.firebaseReady ? 'Enter your email and we will send you a reset link.' : 'Password reset by email or SMS turns on when the PixelHang server goes live. In this beta, make a new account on this device if you forgot it.'));
+    const back = mk('button', 'pa-go', 'Back to log in'); back.type = 'button'; back.onclick = () => { mode = 'login'; render(); };
+    card.append(back);
+  }
+  // ---------------- actions ----------------
+  const lock = () => ls.get(LKEY, { n: 0, until: 0 });
+  async function doLogin(loginRaw, pw, remember, go) {
+    if (busy) return; setErr('');
+    const lk = lock(); if (lk.until > Date.now()) return setErr(`Too many tries. Wait ${Math.ceil((lk.until - Date.now()) / 1000)} s.`);
+    const l = parseLogin(loginRaw); if (!l) return setErr('Enter a valid email or phone number (e.g. 0917 123 4567).');
+    if (!pw) return setErr('Enter your password.');
+    busy = true; go.disabled = true; go.textContent = 'Checking…';
+    try {
+      const a = findByLogin(l.value);
+      const ok = a && (await hashPw(pw, a.salt)) === a.hash;
+      if (!ok) {
+        const n = lk.n + 1; ls.set(LKEY, { n: n >= 5 ? 0 : n, until: n >= 5 ? Date.now() + 30000 : 0 });
+        return setErr(n >= 5 ? 'Too many tries. Wait 30 s.' : 'Wrong email/phone or password.');
+      }
+      ls.set(LKEY, { n: 0, until: 0 });
+      if (!a.verified) { sendCode(a); mode = 'verify'; render(); return; }
+      a.lastLogin = Date.now(); const all = accounts(); all[a.uid] = a; ls.set(AKEY, all);
+      finish(a, remember);
+    } finally { busy = false; if (go.isConnected) { go.disabled = false; go.textContent = 'Log in'; } }
+  }
+  async function doSignup(user, loginRaw, pw, pw2, age, go) {
+    if (busy) return; setErr('');
+    user = String(user || '').trim();
+    if (!/^[A-Za-z0-9_.-]{3,20}$/.test(user)) return setErr('Username: 3–20 letters, numbers, _ . or - (no spaces).');
+    if (/(admin|moderator|staff|pixelhang|official)/i.test(user)) return setErr('That username is reserved. Try another one.');
+    if (findByUser(user)) return setErr('That username is taken on this device.');
+    const l = parseLogin(loginRaw); if (!l) return setErr('Enter a valid email or phone number (e.g. you@gmail.com or 0917 123 4567).');
+    if (findByLogin(l.value)) return setErr('There is already an account with that email or phone. Log in instead.');
+    if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return setErr('Password: at least 8 characters with a letter and a number.');
+    if (pw !== pw2) return setErr('The passwords do not match.');
+    if (!age) return setErr('Please confirm you are 13 or older.');
+    busy = true; go.disabled = true; go.textContent = 'Creating…';
+    try {
+      const salt = randHex(16), uid = 'acc-' + randHex(8);
+      const a = { uid, user, type: l.type, login: l.value, salt, hash: await hashPw(pw, salt), verified: false, createdAt: Date.now() };
+      const all = accounts(); all[uid] = a; ls.set(AKEY, all);
+      sendCode(a); mode = 'verify'; render();
+    } finally { busy = false; if (go.isConnected) { go.disabled = false; go.textContent = 'Create account'; } }
+  }
+  async function doVerify(code) {
+    setErr('');
+    if (!pending) { mode = 'login'; return render(); }
+    if (Date.now() > pending.until) return setErr('This code expired. Tap "Send a new code".');
+    if (++pending.tries > 5) return setErr('Too many wrong codes. Tap "Send a new code".');
+    if (String(code || '').replace(/\D/g, '') !== pending.code) return setErr('That code is not right. Check it and try again.');
+    const all = accounts(), a = all[pending.uid]; if (!a) { mode = 'login'; return render(); }
+    a.verified = true; a.verifiedAt = Date.now(); a.lastLogin = Date.now(); all[a.uid] = a; ls.set(AKEY, all);
+    // Trading Plaza reads this record (masked contact + hash only, never the raw email / number)
+    if (a.type === 'email') ls.set('pixelhang.private.verification', { emailMasked: mask({ type: 'email', value: a.login }), emailHash: await sha(a.login), emailVerifiedAt: Date.now() });
+    pending = null;
+    finish(a, true, true);
+  }
+  function finish(a, remember, isNew) {
+    startSession(a, remember);
+    unlock();
+    try { if (PH.app_v89 && PH.app_v89.applyAccount) PH.app_v89.applyAccount(a, !!isNew); } catch (e) { /* app not ready */ }
+  }
+  function unlock() { gate.hidden = true; document.documentElement.classList.remove('ph-locked'); }
+  function lockUi() { mode = 'login'; pending = null; render(); gate.hidden = false; document.documentElement.classList.add('ph-locked'); }
+
+  PH.Auth = {
+    session, parseLogin, logout() { endSession(); lockUi(); },
+    current: () => { const s = session(); return s ? s.account : null; },
+    show: lockUi, _accounts: accounts
+  };
+  // start: signed in already? (remembered on this device) -> straight in
+  const s = session();
+  if (s) { unlock(); const apply = () => { try { if (PH.app_v89) PH.app_v89.applyAccount(s.account, false); } catch (e) { /* ignore */ } }; apply(); }
+  else lockUi();
 })();
 </script>
 </body>

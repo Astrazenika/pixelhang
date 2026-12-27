@@ -3,7 +3,7 @@
    - Pages: network first, cache as fallback, then a small offline card.
    - Other same-origin files: cache first. Cross-origin requests (fonts, Firebase, WebRTC) are not touched.
    [FIREBASE] For push while the app is closed, add firebase-messaging-sw.js (FCM) and import it here. */
-const VERSION = 'pixelhang-v88';
+const VERSION = 'pixelhang-v89';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png'];
 const OFFLINE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PixelHang · offline</title><style>html,body{height:100%;margin:0;background:#1e1f22;color:#f2f3f5;font:16px system-ui,sans-serif;display:grid;place-items:center}
