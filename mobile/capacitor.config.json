@@ -1,0 +1,14 @@
+{
+  "appId": "com.pixelhang.app",
+  "appName": "PixelHang",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false, "captureInput": true, "webContentsDebuggingEnabled": false },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "launchAutoHide": false, "backgroundColor": "#12151c", "showSpinner": false, "androidScaleType": "CENTER_CROP" },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#12151c", "overlaysWebView": false },
+    "Keyboard": { "resize": "native", "resizeOnFullScreen": true },
+    "LocalNotifications": { "iconColor": "#eba574" }
+  }
+}

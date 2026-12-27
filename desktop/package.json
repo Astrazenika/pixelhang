@@ -1,0 +1,67 @@
+{
+  "name": "pixelhang",
+  "productName": "PixelHang",
+  "version": "0.9.0-beta.1",
+  "description": "PixelHang: isometric pixel hangout. Rooms, friends, voice and clubs.",
+  "author": "PixelHang",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "prepare-app": "node scripts/copy-app.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --publish never",
+    "release": "npm run prepare-app && electron-builder --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.pixelhang.app",
+    "productName": "PixelHang",
+    "copyright": "PixelHang",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "package.json", "app/**/*", "build/*.png", "build/*.ico"],
+    "protocols": [{ "name": "PixelHang invite", "schemes": ["pixelhang"] }],
+    "publish": [{ "provider": "github", "releaseType": "prerelease" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico",
+      "artifactName": "PixelHang-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PixelHang",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "icon": "build/icon.png",
+      "category": "public.app-category.social-networking",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "PixelHang uses your microphone for voice chat with friends in rooms.",
+        "NSCameraUsageDescription": "PixelHang uses your camera only when you turn on video in a room."
+      },
+      "artifactName": "PixelHang.${ext}"
+    },
+    "dmg": { "artifactName": "PixelHang.dmg" },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "icon": "build/icon-512.png",
+      "category": "Network",
+      "maintainer": "PixelHang",
+      "artifactName": "PixelHang.${ext}"
+    }
+  }
+}
