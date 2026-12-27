@@ -7,7 +7,7 @@
        other sites). Inline code is allowed because PixelHang ships as ONE file; no eval / new Function is used anywhere.
        [FIREBASE] hosting: send the same policy as an HTTP header and add "frame-ancestors 'self'" (clickjacking) plus
        X-Content-Type-Options: nosniff and Permissions-Policy: camera=(self), microphone=(self), display-capture=(self). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' https: http: blob: data: mediastream:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' https: http: blob: data: mediastream:; connect-src 'self' https: wss: blob: data:; worker-src 'self' blob:; frame-src https://pixelhang-b5b90.firebaseapp.com https://accounts.google.com https://apis.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#1e1f22">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4598,6 +4598,13 @@ html.dev-phone .v88-fx{left:8px!important;right:8px;width:auto;bottom:calc(env(s
 .v89-ask-ic{font-size:34px}.v89-ask h3{margin:0;font:700 18px/1.2 var(--font-title)}.v89-ask p{margin:0;font-size:14px;line-height:1.45}
 .v89-ask .sw-acts{display:flex;gap:8px;justify-content:center}
 @media (max-width:480px){.v89-form{flex-direction:column}.v89-me .btn{flex:1}}
+/* v90 online */
+.v90-online{border:0;background:#123d2a;color:#7ff0b4;font:600 12px/1 var(--font-head);padding:7px 10px;cursor:pointer;white-space:nowrap;box-shadow:0 -2px 0 0 #1f6e4a inset}
+.v90-online:hover{background:#185236}.v90-online.off{background:#3a2f12;color:#ffd98a;box-shadow:none}.v90-online[hidden]{display:none}
+.v90-on-modal{max-width:420px}.v90-on-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:60vh;overflow:auto}
+.v90-on-list li{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#1a1c23}.v90-on-list li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v90-on-list code{color:#ffd166;font-size:12px}
+html.dev-phone .v90-online{padding:6px 7px;font-size:11px}
 /* ===== v87 installable apps: desktop title bar, Get the App page ===== */
 .v87-titlebar{display:none}
 html.native-desktop{--tbh:32px}
@@ -5978,12 +5985,22 @@ html.native-mobile #btnInstallRail{display:none!important}
        The MM Bot (escrow booth) and the Security Bot are system helpers, not players, and are not affected.
        [FIREBASE] with the live server there are no bots at all: everyone in a room is a real account. */
     sandboxBots: false,
-    sandboxAdminDefault: false,   // v89: new players are NOT admins. [FIREBASE] admin = verified custom claim only
+    sandboxAdminDefault: false,
+    /* v90 PixelHang online. Public web config (safe to ship: the database rules protect the data). Empty apiKey = sandbox. */
+    firebase: {
+      apiKey: 'AIzaSyAEl1vqqkahHAcW_QH393VSr1vZquJsx0s',
+      authDomain: 'pixelhang-b5b90.firebaseapp.com',
+      databaseURL: 'https://pixelhang-b5b90-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'pixelhang-b5b90',
+      storageBucket: 'pixelhang-b5b90.firebasestorage.app',
+      messagingSenderId: '188874304814',
+      appId: '1:188874304814:web:d8bff216bed9e1085c1ebf'
+    },   // v89: new players are NOT admins. [FIREBASE] admin = verified custom claim only
     /* v87 BETA TEST: while enabled, almost every cosmetic (avatar items, theme sets, effects, profile covers, room decor)
        is FREE to wear: nothing is bought, coins are untouched, and your real purchases are kept apart. Still earned the
        normal way: Exclusive items and Season-pass rewards. Turning beta off brings the prices back; what you bought
        stays yours. [FIREBASE] read this from /config/beta so it can be switched off for everyone at launch. */
-    beta: { enabled: true, freeCosmetics: true, label: 'BETA', version: '0.9.0-beta.2', feedbackUrl: '' },
+    beta: { enabled: true, freeCosmetics: true, label: 'BETA', version: '0.9.0-beta.3', feedbackUrl: '' },
     // Rooms per server (Admins add / edit / delete them; no currency involved).
     /* v66: sampleUserRooms = seed demo player rooms (Lo-fi gabi, Valo duo hunt, Hugot hour…) in World servers. OFF: a World
        server shows only its official rooms + the ONE room you create. focusPlayerRoom = while you are inside a player
@@ -19839,6 +19856,7 @@ html.native-mobile #btnInstallRail{display:none!important}
   }
   function acceptFriendReq(id) {
     const r = reqs.friend.find(x => x.id === id); if (!r) return;
+    if (r.live && PH.Live && PH.Live.on) PH.Live.acceptFriend(r.userId).catch(() => toast('Could not reach the server. Try again.', 'error'));   // v90
     reqs.friend = reqs.friend.filter(x => x.id !== id);
     if (!isFriend(r.serial)) {
       if (profile.friends.length >= MAX_FRIENDS) { saveReqs(); renderRequests(); return toast(`Friend list is full (${MAX_FRIENDS})`, 'error'); }
@@ -19855,6 +19873,7 @@ html.native-mobile #btnInstallRail{display:none!important}
   }
   function declineReq(kind, id) {
     const r = reqs[kind].find(x => x.id === id); if (!r) return;
+    if (kind === 'friend' && r.live && PH.Live && PH.Live.on) PH.Live.declineFriend(r.userId);   // v90
     reqs[kind] = reqs[kind].filter(x => x.id !== id);   // [FIREBASE] delete /requests/{uid}/{kind}/{id}; sender just sees it disappear
     saveReqs(); renderRequests();
     toast(`Declined ${kind} request from ${r.name}`);
@@ -28168,13 +28187,15 @@ html.native-mobile #btnInstallRail{display:none!important}
       if (serial === net.serial) return { ok: false, reason: "That's your own Friend ID" };
       if (isFriend(serial)) return { ok: false, reason: `${serial} is already your friend`, already: true };
       if (outList().some(r => r.serial === serial)) return { ok: false, reason: `You already sent ${serial} a request`, already: true };
-      const r = addFriend(serial);            // online right now (sandbox): added straight away
+      const r = (PH.Live && PH.Live.on) ? { ok: false, reason: 'No player found' } : addFriend(serial);   // sandbox: added straight away · live: always a request
       if (r.ok) { renderFriendsSafe(); return { ok: true, now: true, name: r.name, serial }; }
       if (!/No player found/.test(r.reason)) return r;
       const l = outList();
       const today = l.filter(x => Date.now() - x.ts < 86400000).length;
       if (today >= 30) return { ok: false, reason: 'You sent a lot of requests today. Try again tomorrow.' };
       l.unshift({ serial, ts: Date.now() }); saveOut(l);
+      if (PH.Live && PH.Live.on) PH.Live.sendFriendRequest(serial).then(x => { if (!x.ok) { saveOut(outList().filter(q => q.serial !== serial)); refreshCards(); toast(x.reason, 'error'); } })
+        .catch(() => toast('Could not reach the server. Your request will need to be sent again.', 'error'));   // v90 real request
       return { ok: true, now: false, serial };
     }
     function cancel(serial) { saveOut(outList().filter(r => r.serial !== serial)); refreshCards(); }
@@ -28267,6 +28288,67 @@ html.native-mobile #btnInstallRail{display:none!important}
     return { parseId, send, cancel, outList, myLink, card, ask };
   })();
   PH.app_v89.friends = V89F;
+  /* v90 live bridge (PH.Live <-> the app): real friend requests in the Requests tab, accepted requests become friends,
+     and the "🟢 N online" list. Only used when PH.Live is on (Firebase). */
+  const liveReqIds = new Set();
+  PH.app_v90 = {
+    incomingRequests(map) {
+      const L = PH.Live; if (!L || !L.on) return;
+      const now = new Set(Object.keys(map || {}));
+      // drop requests that were withdrawn / answered elsewhere
+      const before = reqs.friend.length;
+      reqs.friend = reqs.friend.filter(r => !r.live || now.has(r.userId));
+      let added = 0;
+      now.forEach(uid => {
+        const d = map[uid] || {}, serial = String(d.serial || '');
+        if (!/^#PH-\d{4}$/.test(serial) || isFriend(serial) || reqs.friend.some(r => r.userId === uid)) return;
+        if (reqs.friend.length >= 50) return;
+        reqs.friend.push({ id: 'fr-' + uid.slice(0, 20), live: true, serial, userId: uid, name: String(d.name || 'Player').slice(0, 20), config: d.config || {}, playSeconds: 0, at: Number(d.ts) || Date.now() });
+        added++;
+        if (!liveReqIds.has(uid)) { liveReqIds.add(uid); if (notifyOk('friend')) toast(`📨 ${String(d.name || 'Someone').slice(0, 20)} sent you a friend request`); }
+      });
+      if (added || reqs.friend.length !== before) { saveReqs(); try { renderHub(); } catch (e) { /* hub closed */ } }
+    },
+    accepted(uid, d) {
+      const serial = String((d && d.serial) || '');
+      if (!/^#PH-\d{4}$/.test(serial)) return;
+      if (!isFriend(serial) && profile.friends.length < MAX_FRIENDS) {
+        profile.friends.push({ serial, id: uid, name: String(d.name || 'Player').slice(0, 20), config: d.config || {}, playSeconds: 0, addedAt: Date.now() });
+        saveProfile(); dirty = true;
+        toast(`🎉 ${String(d.name || 'Your friend').slice(0, 20)} accepted your friend request`);
+        try { if (!$('profileModal').hidden) renderFriends(); } catch (e) { /* closed */ }
+      }
+    },
+    showOnline() {
+      const L = PH.Live; if (!L) return;
+      const list = Object.entries(L.onlineList || {}).map(([uid, v]) => ({ uid, name: String((v && v.name) || 'Player').slice(0, 20), serial: String((v && v.serial) || '') }));
+      let ov = $('onlineModal');
+      if (!ov) { ov = document.createElement('div'); ov.className = 'overlay'; ov.id = 'onlineModal'; document.body.appendChild(ov); ov.addEventListener('click', e => { if (e.target === ov) ov.hidden = true; }); }
+      ov.textContent = '';
+      const m = document.createElement('div'); m.className = 'modal small-modal v90-on-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+      const h = document.createElement('div'); h.className = 'modal-head';
+      const t = document.createElement('h3'); t.textContent = `🟢 ${list.length} online now`;
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Close'); x.onclick = () => { ov.hidden = true; };
+      h.append(t, x); m.append(h);
+      const ul = document.createElement('ul'); ul.className = 'v90-on-list';
+      list.sort((a, b) => a.name.localeCompare(b.name)).slice(0, 200).forEach(p => {
+        const li = document.createElement('li');
+        const b = document.createElement('b'); b.textContent = p.name;
+        const s = document.createElement('code'); s.textContent = p.serial;
+        li.append(b, s);
+        if (p.uid !== net.userId && /^#PH-\d{4}$/.test(p.serial) && !isFriend(p.serial)) {
+          const a = document.createElement('button'); a.type = 'button'; a.className = 'btn small'; a.textContent = '➕ Add';
+          a.onclick = () => { const r = PH.app_v89.friends.send(p.serial); toast(!r.ok ? r.reason : r.now ? `${r.name} added` : `Request sent to ${p.name}`, r.ok || r.already ? '' : 'error'); a.disabled = true; };
+          li.append(a);
+        } else if (p.uid === net.userId) { const y = document.createElement('small'); y.className = 'hint'; y.textContent = 'you'; li.append(y); }
+        ul.append(li);
+      });
+      m.append(ul);
+      const f = document.createElement('p'); f.className = 'hint'; f.style.margin = '8px 0 0'; f.textContent = 'Everyone signed in to PixelHang right now, on the website or the app.'; m.append(f);
+      ov.append(m); ov.hidden = false;
+    }
+  };
+
 
 
   /* =================== v87 BETA TEST =================== */
@@ -28674,6 +28756,354 @@ html.native-mobile #btnInstallRail{display:none!important}
 })();
 </script>
 <script>
+/* ===================== v90 PH.Live: PixelHang online (Firebase Auth + Realtime Database) =====================
+   Turns the sandbox into a real multiplayer app once PH.config.firebase is filled in:
+     · accounts  : Firebase Auth (email + password with a real verification email, Google on the website)
+     · names     : /usernames/{lower} = uid (reserved in a transaction), /serials/{1234} = uid, /profiles/{uid}
+     · online    : /status/{uid} {name, serial, at} + onDisconnect().remove()  ->  "🟢 N online"
+     · rooms     : /rooms/{serverId}/{roomId}/users/{uid} {name, serial, config, x, y, dir, sit, path, mv, em, ty, st}
+                   onDisconnect().remove(); every client in the server listens to /rooms/{serverId} and mirrors it
+     · chat      : /chat/{serverId}/r_{roomId} (room chat) and /chat/{serverId}/general, last 30 lines
+     · friends   : /friendRequests/{toUid}/{fromUid} and /friendAccepts/{toUid}/{fromUid}
+   Shared rooms = the official rooms of every server. My Room, escrow booths and self-made rooms stay on your device.
+   The same code runs against an in-memory test database (localStorage 'pixelhang.fbmock' = '1') for automated tests.
+   Security lives in database.rules.json (shipped next to the app): you can only write your own nodes, chat needs a
+   verified email, text is length-checked. */
+(function () {
+  const PH = window.PH = window.PH || {};
+  const cfg = (PH.config && PH.config.firebase) || {};
+  const MOCK = (() => { try { return localStorage.getItem('pixelhang.fbmock') === '1'; } catch (e) { return false; } })();
+  const OFF = (() => { try { return localStorage.getItem('pixelhang.fbOff') === '1'; } catch (e) { return false; } })();   // developer switch: sandbox only
+  const ON = !OFF && (MOCK || !!(cfg.apiKey && cfg.databaseURL));
+  PH.firebaseReady = ON;
+  if (!ON) { PH.Live = null; return; }
+
+  /* ---------------- adapters: the real Firebase SDK, or the in-memory test database ---------------- */
+  function realAdapter() {
+    const V = '10.14.1', B = `https://www.gstatic.com/firebasejs/${V}/`;
+    return Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-database.js')]).then(([A, U, D]) => {
+      const app = A.initializeApp(cfg), auth = U.getAuth(app), db = D.getDatabase(app, cfg.databaseURL);
+      const r = p => D.ref(db, p);
+      let offset = 0; D.onValue(r('.info/serverTimeOffset'), s => { offset = s.val() || 0; });
+      let connected = false; const connSubs = new Set();
+      D.onValue(r('.info/connected'), s => { connected = !!s.val(); connSubs.forEach(f => f(connected)); });
+      return {
+        kind: 'firebase',
+        TS: D.serverTimestamp(),
+        now: () => Date.now() + offset,
+        onConnected: f => { connSubs.add(f); f(connected); return () => connSubs.delete(f); },
+        set: (p, v) => D.set(r(p), v), update: (p, v) => D.update(r(p), v), remove: p => D.remove(r(p)),
+        get: p => D.get(r(p)).then(s => s.val()),
+        push: (p, v) => { const k = D.push(r(p)); return D.set(k, v).then(() => k.key); },
+        on: (p, cb) => D.onValue(r(p), s => cb(s.val()), () => cb(null)),
+        onAdded: (p, n, cb) => D.onChildAdded(D.query(r(p), D.orderByChild('ts'), D.limitToLast(n)), s => cb(s.key, s.val())),
+        disRemove: p => D.onDisconnect(r(p)).remove(), disCancel: p => D.onDisconnect(r(p)).cancel(),
+        txn: (p, fn) => D.runTransaction(r(p), fn).then(x => ({ committed: x.committed, val: x.snapshot.val() })),
+        auth: {
+          user: () => auth.currentUser,
+          onChange: cb => U.onAuthStateChanged(auth, cb),
+          remember: on => U.setPersistence(auth, on ? U.browserLocalPersistence : U.browserSessionPersistence),
+          signUp: (e, p) => U.createUserWithEmailAndPassword(auth, e, p).then(c => c.user),
+          signIn: (e, p) => U.signInWithEmailAndPassword(auth, e, p).then(c => c.user),
+          google: () => U.signInWithPopup(auth, new U.GoogleAuthProvider()).then(c => c.user),
+          verify: () => U.sendEmailVerification(auth.currentUser),
+          reload: () => auth.currentUser.reload().then(() => auth.currentUser.getIdToken(true)).then(() => auth.currentUser),
+          reset: e => U.sendPasswordResetEmail(auth, e),
+          out: () => U.signOut(auth)
+        }
+      };
+    });
+  }
+  function mockAdapter() {
+    // one JSON tree in localStorage, every tab of this browser sees it (BroadcastChannel), like a tiny Realtime Database
+    const KEY = 'phmock.db', AK = 'phmock.auth', bc = ('BroadcastChannel' in window) ? new BroadcastChannel('phmock') : null;
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+    const parts = p => String(p).split('/').filter(Boolean);
+    const getAt = (t, p) => parts(p).reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), t);
+    const clean = o => { if (!o || typeof o !== 'object') return o; for (const k of Object.keys(o)) { o[k] = clean(o[k]); if (o[k] === null || o[k] === undefined || (typeof o[k] === 'object' && !Object.keys(o[k]).length)) delete o[k]; } return o; };
+    const TS = { '.sv': 'timestamp' };
+    const resolveTS = v => { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return Date.now(); const o = Array.isArray(v) ? [] : {}; for (const k in v) o[k] = resolveTS(v[k]); return o; } return v; };
+    function setAt(p, v) {
+      const t = read(), ks = parts(p); let o = t;
+      for (let i = 0; i < ks.length - 1; i++) { if (!o[ks[i]] || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; }
+      if (!ks.length) return;
+      if (v === null || v === undefined) delete o[ks.at(-1)]; else o[ks.at(-1)] = resolveTS(JSON.parse(JSON.stringify(v)));
+      localStorage.setItem(KEY, JSON.stringify(clean(t))); notify();
+    }
+    const subs = new Set(), added = new Set();
+    let pend = false;
+    function notify() { if (bc) bc.postMessage(1); fire(); }
+    function fire() { if (pend) return; pend = true; setTimeout(() => { pend = false; const t = read();
+      subs.forEach(s => { const v = getAt(t, s.p) ?? null, j = JSON.stringify(v); if (j !== s.last) { s.last = j; try { s.cb(v === null ? null : JSON.parse(j)); } catch (e) { console.error(e); } } });
+      added.forEach(s => { const v = getAt(t, s.p) || {}; Object.keys(v).sort((a, b) => (v[a].ts || 0) - (v[b].ts || 0)).forEach(k => { if (!s.seen.has(k)) { s.seen.add(k); try { s.cb(k, v[k]); } catch (e) { console.error(e); } } }); });
+    }, 30); }
+    if (bc) bc.onmessage = fire;
+    addEventListener('storage', e => { if (e.key === KEY) fire(); });
+    const dis = new Map();
+    const runDis = () => { dis.forEach((v, p) => setAt(p, null)); dis.clear(); };
+    addEventListener('pagehide', runDis);
+    // auth: accounts {email: {uid, pw, verified}}; session in sessionStorage / localStorage
+    const accts = () => { try { return JSON.parse(localStorage.getItem(AK) || '{}'); } catch (e) { return {}; } };
+    const saveA = a => localStorage.setItem(AK, JSON.stringify(a));
+    let cur = null, rememberOn = true; const authSubs = new Set();
+    const mkUser = (email, a) => ({ uid: a.uid, email, emailVerified: !!a.verified, providerData: [{ providerId: a.google ? 'google.com' : 'password' }] });
+    try { const s = JSON.parse(sessionStorage.getItem('phmock.cur') || (sessionStorage.getItem('phmock.noRestore') ? null : localStorage.getItem('phmock.cur')) || 'null'); if (s && accts()[s]) cur = mkUser(s, accts()[s]); } catch (e) { /* none */ }
+    const setCur = u => { cur = u; const v = u ? JSON.stringify(u.email) : null;
+      if (v && rememberOn && !sessionStorage.getItem('phmock.noRestore')) localStorage.setItem('phmock.cur', v); else if (!v) localStorage.removeItem('phmock.cur');
+      if (v) sessionStorage.setItem('phmock.cur', v); else sessionStorage.removeItem('phmock.cur');
+      authSubs.forEach(f => f(cur)); };
+    const err = code => Promise.reject(Object.assign(new Error(code), { code }));
+    const api = {
+      kind: 'mock', TS, now: () => Date.now(),
+      onConnected: f => { f(true); return () => {}; },
+      set: (p, v) => Promise.resolve(setAt(p, v)),
+      update: (p, o) => { for (const k in o) setAt(p + '/' + k, o[k]); return Promise.resolve(); },
+      remove: p => Promise.resolve(setAt(p, null)),
+      get: p => Promise.resolve(getAt(read(), p) ?? null),
+      push: (p, v) => { const k = '-M' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); setAt(p + '/' + k, v); return Promise.resolve(k); },
+      on: (p, cb) => { const s = { p, cb, last: undefined }; subs.add(s); fire(); return () => subs.delete(s); },
+      onAdded: (p, n, cb) => { const v = getAt(read(), p) || {}, keys = Object.keys(v).sort((a, b) => (v[a].ts || 0) - (v[b].ts || 0)); const s = { p, cb, seen: new Set(keys.slice(0, -n)) }; added.add(s); fire(); return () => added.delete(s); },
+      disRemove: p => { dis.set(p, 1); return Promise.resolve(); }, disCancel: p => { dis.delete(p); return Promise.resolve(); },
+      txn: (p, fn) => { const v = getAt(read(), p) ?? null, nv = fn(v); if (nv === undefined) return Promise.resolve({ committed: false, val: v }); setAt(p, nv); return Promise.resolve({ committed: true, val: nv }); },
+      _disconnect: runDis,
+      auth: {
+        user: () => cur, onChange: cb => { authSubs.add(cb); setTimeout(() => cb(cur), 0); return () => authSubs.delete(cb); },
+        remember: on => { rememberOn = !!on; return Promise.resolve(); },
+        signUp: (e, p) => { const a = accts(); if (a[e]) return err('auth/email-already-in-use'); a[e] = { uid: 'u' + Math.random().toString(36).slice(2, 12), pw: p, verified: false }; saveA(a); setCur(mkUser(e, a[e])); return Promise.resolve(cur); },
+        signIn: (e, p) => { const a = accts()[e]; if (!a || a.pw !== p) return err('auth/invalid-credential'); setCur(mkUser(e, a)); return Promise.resolve(cur); },
+        google: () => { const e = (localStorage.getItem('phmock.google') || 'gmail.user@gmail.com'); const a = accts(); if (!a[e]) { a[e] = { uid: 'g' + Math.random().toString(36).slice(2, 12), pw: null, verified: true, google: true }; saveA(a); } setCur(mkUser(e, a[e])); return Promise.resolve(cur); },
+        verify: () => { localStorage.setItem('phmock.lastVerifyMail', cur ? cur.email : ''); return Promise.resolve(); },
+        reload: () => { if (cur) cur = mkUser(cur.email, accts()[cur.email]); return Promise.resolve(cur); },
+        reset: e => { localStorage.setItem('phmock.lastReset', e); return Promise.resolve(); },
+        out: () => { setCur(null); return Promise.resolve(); }
+      },
+      /** test only: the user clicked the link in the verification email */
+      _verifyEmail: e => { const a = accts(); if (a[e]) { a[e].verified = true; saveA(a); } }
+    };
+    return Promise.resolve(api);
+  }
+
+  const L = PH.Live = { on: false, mock: MOCK, online: 0, uid: null, profile: null, ready: null, db: null, errors: [] };
+  L.ready = (MOCK ? mockAdapter() : realAdapter()).then(db => { L.db = db; return db; });
+  L.ready.catch(e => { L.loadError = e; L.errors.push(String(e && e.message || e)); });
+
+  const clip = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
+  const SHARE = r => r && !r.home && !r.private && !r.userRoom && !r.lfg && /^[A-Za-z0-9_-]{1,60}$/.test(r.id);
+  const okId = s => /^[A-Za-z0-9_-]{1,60}$/.test(String(s || ''));
+
+  /* ---------------- accounts (used by the log in screen) ---------------- */
+  L.reserveName = async (uid, name) => {
+    const low = name.toLowerCase();
+    const res = await L.db.txn('usernames/' + low, v => (v === null || v === uid) ? uid : undefined);
+    return res.committed;
+  };
+  L.nameFree = async name => { const v = await L.db.get('usernames/' + name.toLowerCase()); return v === null; };
+  L.makeSerial = async uid => {
+    for (let i = 0; i < 12; i++) {
+      const n = String(1000 + Math.floor(Math.random() * 9000));
+      const r = await L.db.txn('serials/' + n, v => v === null ? uid : undefined);
+      if (r.committed) return '#PH-' + n;
+    }
+    throw new Error('no free Friend ID, try again');
+  };
+  L.loadProfile = uid => L.db.get('profiles/' + uid);
+  L.createProfile = async (uid, name) => {
+    if (!(await L.reserveName(uid, name))) return { ok: false, reason: 'That username is taken. Try another one.' };
+    const serial = await L.makeSerial(uid);
+    const p = { username: name, serial, createdAt: L.db.TS };
+    await L.db.set('profiles/' + uid, p);
+    return { ok: true, profile: { username: name, serial } };
+  };
+
+  /* ---------------- start: you are signed in with a verified email and a profile ---------------- */
+  const subs = [];   // live listeners for this session
+  let srvSub = null, srvId = null, myPath = null, chatSubs = [], joinedAt = 0;
+  const app = () => PH.app, net = () => PH.app && PH.app.net;
+
+  L.start = async (user, prof) => {
+    const n = net(); if (!n || L.on) return;
+    L.on = true; L.uid = user.uid; L.profile = prof; L.email = user.email;
+    // your account becomes "you" everywhere: same id + Friend ID on every device
+    const s0 = n.server, r0 = n.current;
+    try { n.leaveServer(); } catch (e) { /* not in a room */ }
+    n.userId = user.uid; n.serial = prof.serial;
+    try { localStorage.setItem('pixelhang.uid', JSON.stringify(user.uid)); localStorage.setItem('pixelhang.serial', JSON.stringify(prof.serial)); } catch (e) { /* storage */ }
+    const P = app().profile();
+    P.username = prof.username;
+    if (prof.config && !P.hasCreatedAvatar) { P.config = prof.config; P.hasCreatedAvatar = true; }
+    try { if (PH.app_v89) PH.app_v89.applyAccount({ user: prof.username }, false); } catch (e) { /* ui */ }
+    // online counter
+    const st = 'status/' + user.uid;
+    await L.db.disRemove(st);
+    await L.db.set(st, { name: prof.username, serial: prof.serial, at: L.db.TS });
+    subs.push(L.db.on('status', v => { L.online = v ? Object.keys(v).length : 0; L.onlineList = v || {}; paintOnline(); }));
+    subs.push(L.db.onConnected(c => { L.connected = c; paintOnline(); if (c) { L.db.disRemove(st); L.db.set(st, { name: prof.username, serial: prof.serial, at: L.db.TS }); if (myPath && n.me()) writeMe(true); } }));
+    // friend requests to you, and answers to yours
+    subs.push(L.db.on('friendRequests/' + user.uid, v => { if (PH.app_v90) PH.app_v90.incomingRequests(v || {}); }));
+    subs.push(L.db.on('friendAccepts/' + user.uid, v => { if (v && PH.app_v90) Object.keys(v).forEach(k => { if (okId(k)) { PH.app_v90.accepted(k, v[k]); L.db.remove('friendAccepts/' + user.uid + '/' + k); } }); }));
+    // join again where you were (now as your account)
+    const target = s0 || n.servers.find(s => s.home) || n.servers[0];
+    if (target) n.joinServer(target.id, P, r0 && target === s0 ? r0.id : undefined);
+    paintOnline();
+    L.emit('start');
+  };
+  L.stop = async () => {
+    if (!L.on) return;
+    try { if (myPath) { await L.db.remove(myPath); await L.db.disCancel(myPath); } } catch (e) { /* offline */ }
+    try { await L.db.remove('status/' + L.uid); } catch (e) { /* offline */ }
+    detachServer(); subs.splice(0).forEach(f => { try { f(); } catch (e) { /* gone */ } });
+    L.on = false; myPath = null;
+  };
+  L.signOut = async () => { await L.stop(); try { await L.db.auth.out(); } catch (e) { /* ignore */ } };
+  const hand = {}; L.onEv = (e, f) => (hand[e] = hand[e] || []).push(f); L.emit = (e, d) => (hand[e] || []).forEach(f => { try { f(d); } catch (x) { /* ui */ } });
+
+  /* ---------------- rooms ---------------- */
+  function meNode() {
+    const n = net(), me = n.me(); if (!me) return null;
+    return { name: clip(me.username, 20), serial: me.serial || '', config: me.config || {}, x: Math.round(me.x * 100) / 100, y: Math.round(me.y * 100) / 100,
+      dir: me.dir || 'SE', sit: !!me.sit, st: me.status || 'online', afk: !!me.afk, lv: Math.min(1e9, me.playSeconds || app().profile().playSeconds || 0), ts: L.db.TS };
+  }
+  function writeMe(full) {
+    const node = meNode(); if (!node || !myPath) return;
+    if (full) { L.db.disRemove(myPath); L.db.set(myPath, node); }
+    else L.db.update(myPath, { x: node.x, y: node.y, dir: node.dir, sit: node.sit, ts: L.db.TS });
+  }
+  function detachServer() { if (srvSub) { try { srvSub(); } catch (e) { /* gone */ } } srvSub = null; srvId = null; chatSubs.splice(0).forEach(f => { try { f(); } catch (e) { /* gone */ } }); }
+  function remoteUser(uid, d) {
+    return { id: uid, serial: clip(d.serial, 8), username: clip(d.name, 20) || 'Player', config: d.config || {}, status: d.st || 'online', afk: !!d.afk,
+      x: Number(d.x) || 1, y: Number(d.y) || 1, dir: d.dir || 'SE', path: [], sit: !!d.sit, isBot: false, remote: true, playSeconds: Number(d.lv) || 0, _mv: d.mv || '', _em: d.em ? d.em.k : '' };
+  }
+  function reconcileServer(server, tree) {
+    const n = net(), cur = n.current;
+    n.allRooms(server).filter(SHARE).forEach(room => {
+      const live = (tree && tree[room.id] && tree[room.id].users) || {};
+      // leaves
+      [...room.users.values()].forEach(u => { if (u.remote && !live[u.id]) { room.users.delete(u.id); if (room === cur) n.emit('leave', { user: u, roomId: room.id }); } });
+      // joins / updates
+      Object.keys(live).forEach(uid => {
+        if (uid === n.userId || !okId(uid)) return;
+        const d = live[uid] || {};
+        let u = room.users.get(uid);
+        if (!u) {
+          // they moved rooms: drop the copy left in another room of this server
+          n.allRooms(server).forEach(r => { if (r !== room && r.users.get(uid) && r.users.get(uid).remote) r.users.delete(uid); });
+          u = remoteUser(uid, d); room.users.set(uid, u);
+          if (room === cur) { n.emit('join', { user: u, roomId: room.id }); if (d.path && d.path.length && d.from) { u.x = d.from.x; u.y = d.from.y; n.emit('move', { id: uid, path: d.path, sit: !!d.sit }); } }
+          return;
+        }
+        if (!u.remote) return;
+        const name = clip(d.name, 20) || u.username;
+        if (name !== u.username || JSON.stringify(d.config || {}) !== JSON.stringify(u.config)) { u.username = name; u.config = d.config || {}; if (room === cur) n.emit('avatar', { id: uid, username: name, config: u.config }); }
+        if ((d.st || 'online') !== u.status || !!d.afk !== u.afk) { u.status = d.st || 'online'; u.afk = !!d.afk; if (room === cur) n.emit('presence', { id: uid }); }
+        if (d.mv && d.mv !== u._mv) {
+          u._mv = d.mv;
+          if (room === cur && Array.isArray(d.path)) {
+            const f = d.from || { x: d.x, y: d.y };
+            if (Math.hypot((f.x || 0) - u.x, (f.y || 0) - u.y) > 1.6) { u.x = Number(f.x) || u.x; u.y = Number(f.y) || u.y; }
+            n.emit('move', { id: uid, path: d.path.slice(0, 60).map(p => ({ x: Number(p.x), y: Number(p.y) })), sit: !!d.sit });
+          } else { u.x = Number(d.x) || u.x; u.y = Number(d.y) || u.y; u.sit = !!d.sit; }
+        } else if (!u.path.length && (Math.abs((Number(d.x) || 0) - u.x) > 0.6 || Math.abs((Number(d.y) || 0) - u.y) > 0.6)) {
+          u.x = Number(d.x) || u.x; u.y = Number(d.y) || u.y; u.dir = d.dir || u.dir; u.sit = !!d.sit;   // fix drift after a lost update
+        }
+        if (d.em && d.em.k && d.em.k !== u._em) { u._em = d.em.k; if (room === cur && typeof d.em.e === 'string') n.emit('emote', { id: uid, emote: clip(d.em.e, 40) }); }
+        if (room === cur && !!d.ty !== !!u._ty) { u._ty = !!d.ty; n.emit('typing', { id: uid, on: !!d.ty }); }
+      });
+    });
+    n.emit('servers');
+  }
+  function attachChat(server, room) {
+    chatSubs.splice(0).forEach(f => { try { f(); } catch (e) { /* gone */ } });
+    const n = net(); joinedAt = L.db.now();
+    const listen = (path, channel, roomId) => chatSubs.push(L.db.onAdded(path, 30, (key, m) => {
+      if (!m || typeof m.text !== 'string' || !okId(m.uid)) return;
+      if (m.uid === n.userId && (m.ts || 0) >= joinedAt - 1500) return;   // your own new lines are already on screen
+      n.emit('message', { serverId: server.id, roomId, channel, text: PH.safeText ? PH.safeText(m.text, 500) : clip(m.text, 500), to: null, card: null,
+        id: 'm' + String(key).toLowerCase().replace(/[^a-z0-9]/g, '').slice(-16).padStart(5, '0'), reply: null, ts: Number(m.ts) || Date.now(),
+        from: m.uid, name: clip(m.name, 20), color: clip(m.color, 12), _remote: true });
+    }));
+    if (SHARE(room)) listen(`chat/${server.id}/r_${room.id}`, 'nearby', room.id);
+    listen(`chat/${server.id}/general`, 'general', null);
+  }
+  function onRoom({ server, room }) {
+    if (!L.on) return;
+    const n = net();
+    // leave the old node
+    if (myPath) { const old = myPath; myPath = null; L.db.remove(old); L.db.disCancel(old); }
+    if (!okId(server.id)) return;
+    if (srvId !== server.id) {
+      detachServer(); srvId = server.id;
+      srvSub = L.db.on('rooms/' + server.id, tree => { if (n.server && n.server.id === server.id) reconcileServer(n.server, tree); });
+    }
+    if (SHARE(room)) { myPath = `rooms/${server.id}/${room.id}/users/${n.userId}`; writeMe(true); }
+    attachChat(server, room);
+  }
+
+  /* ---------------- hook the app's events ---------------- */
+  function hook() {
+    const n = net(); if (!n || hook.done) return; hook.done = true;
+    n.on('room', onRoom);
+    const leave0 = n.leaveServer.bind(n);
+    n.leaveServer = function () { if (L.on && myPath) { const old = myPath; myPath = null; L.db.remove(old); L.db.disCancel(old); } return leave0(); };
+    n.on('move', ({ id, path, sit }) => {
+      if (!L.on || id !== n.userId || !myPath) return;
+      const me = n.me(); if (!me) return;
+      L.db.update(myPath, { from: { x: Math.round(me.x * 100) / 100, y: Math.round(me.y * 100) / 100 }, path: (path || []).slice(0, 60).map(p => ({ x: p.x, y: p.y })),
+        sit: !!sit, mv: Math.random().toString(36).slice(2, 10), ts: L.db.TS });
+    });
+    n.on('emote', ({ id, emote }) => { if (L.on && id === n.userId && myPath && typeof emote === 'string') L.db.update(myPath, { em: { e: emote.slice(0, 40), k: Math.random().toString(36).slice(2, 10) } }); });
+    n.on('typing', ({ id, on }) => { if (L.on && id === n.userId && myPath) L.db.update(myPath, { ty: !!on }); });
+    n.on('avatar', ({ id }) => { if (L.on && id === n.userId) { writeMe(true); const me = n.me(); if (me) L.db.update('profiles/' + n.userId, { config: me.config }); } });
+    n.on('presence', ({ id }) => { if (L.on && id === n.userId && myPath) { const me = n.me(); if (me) L.db.update(myPath, { st: me.status || 'online', afk: !!me.afk }); } });
+    n.on('message', m => {
+      if (!L.on || m._remote || m.from !== n.userId || m.to || m.card || !n.server) return;
+      if (m.channel !== 'nearby' && m.channel !== 'general') return;
+      const room = n.current, s = n.server;
+      const path = m.channel === 'general' ? `chat/${s.id}/general` : (SHARE(room) ? `chat/${s.id}/r_${room.id}` : null);
+      if (!path) return;
+      const me = n.me();
+      L.db.push(path, { uid: n.userId, name: clip(m.name, 20), text: clip(m.text, 500), color: clip(m.color || (me && me.config && me.config.topColor) || '', 12), ts: L.db.TS })
+        .catch(e => L.errors.push('chat: ' + (e && e.message)));
+    });
+    // idle position keep-alive (after you arrive somewhere / sit)
+    let lastSig = '';
+    setInterval(() => { if (!L.on || !myPath) return; const me = n.me(); if (!me || me.path.length) return; const sig = me.x.toFixed(1) + me.y.toFixed(1) + me.sit + me.dir; if (sig !== lastSig) { lastSig = sig; writeMe(false); } }, 1500);
+  }
+  if (PH.app) hook(); else document.addEventListener('DOMContentLoaded', hook);
+
+  /* ---------------- friends ---------------- */
+  L.sendFriendRequest = async serial => {
+    const m = String(serial || '').match(/^#PH-(\d{4})$/); if (!m || !L.on) return { ok: false, reason: 'Not connected' };
+    const uid = await L.db.get('serials/' + m[1]);
+    if (!uid) return { ok: false, reason: `No player has the Friend ID ${serial}` };
+    if (uid === L.uid) return { ok: false, reason: "That's your own Friend ID" };
+    const me = net().me(), P = app().profile();
+    await L.db.set(`friendRequests/${uid}/${L.uid}`, { name: clip(P.username, 20), serial: L.profile.serial, config: (me && me.config) || P.config || {}, ts: L.db.TS });
+    return { ok: true, uid };
+  };
+  L.acceptFriend = async fromUid => {
+    if (!L.on || !okId(fromUid)) return;
+    const me = net().me(), P = app().profile();
+    await L.db.set(`friendAccepts/${fromUid}/${L.uid}`, { name: clip(P.username, 20), serial: L.profile.serial, config: (me && me.config) || P.config || {}, ts: L.db.TS });
+    await L.db.remove(`friendRequests/${L.uid}/${fromUid}`);
+  };
+  L.declineFriend = fromUid => (L.on && okId(fromUid)) ? L.db.remove(`friendRequests/${L.uid}/${fromUid}`) : null;
+
+  /* ---------------- "🟢 N online" ---------------- */
+  let chip = null;
+  function paintOnline() {
+    if (!chip) {
+      chip = document.createElement('button'); chip.type = 'button'; chip.id = 'onlineChip'; chip.className = 'v90-online';
+      chip.title = 'Players online right now'; chip.onclick = () => { try { if (PH.app_v90) PH.app_v90.showOnline(); } catch (e) { /* ui */ } };
+      const anchor = document.getElementById('adminChip');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(chip, anchor); else document.body.appendChild(chip);
+    }
+    chip.hidden = !L.on;
+    chip.classList.toggle('off', L.connected === false);
+    chip.textContent = L.connected === false ? '⚪ Reconnecting…' : `🟢 ${L.online} online`;
+  }
+})();
+</script>
+<script>
 /* ===================== v89 ACCOUNT GATE: log in / create account first, remembered on this device =====================
    Opening PixelHang (web, PC app, phone app) shows this screen until you are signed in. "Remember me" keeps you signed
    in on this device (localStorage); unchecked = this session only. Accounts use an email OR a phone number, a password
@@ -28806,6 +29236,7 @@ html.native-mobile #btnInstallRail{display:none!important}
     return g;
   }
   function render() {
+    if (typeof FB !== 'undefined' && FB) return fbRender();   // v90 online accounts
     card.textContent = '';
     card.append(brand());
     if (mode === 'verify') return renderVerify();
@@ -28930,10 +29361,197 @@ html.native-mobile #btnInstallRail{display:none!important}
     current: () => { const s = session(); return s ? s.account : null; },
     show: lockUi, _accounts: accounts
   };
+  /* ===================== v90 ONLINE ACCOUNTS (Firebase) =====================
+     Same screen, real accounts: email + password with a real verification email, Google on the website,
+     a username you pick once (reserved for you), and a Friend ID. "Remember me" keeps you signed in. */
+  const FB = !!PH.Live;
+  const isDesk = () => !!(PH.Native && PH.Native.kind === 'desktop');
+  const isEmail = t => /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,24}$/i.test(String(t || '').trim());
+  const fbErr = e => {
+    const c = String((e && (e.code || e.message)) || '');
+    if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(c)) return 'Wrong email or password.';
+    if (/email-already-in-use/.test(c)) return 'There is already an account with that email. Log in instead.';
+    if (/too-many-requests/.test(c)) return 'Too many tries. Wait a minute and try again.';
+    if (/network|unavailable|offline/i.test(c)) return 'No connection to the PixelHang server. Check your internet.';
+    if (/popup-closed|cancelled-popup/.test(c)) return 'Google sign-in was closed before it finished.';
+    if (/popup-blocked/.test(c)) return 'Your browser blocked the Google window. Allow pop-ups and try again.';
+    if (/unauthorized-domain/.test(c)) return 'This website is not allowed yet (Firebase → Authentication → Authorized domains).';
+    if (/operation-not-allowed/.test(c)) return 'This sign-in method is not turned on yet in Firebase.';
+    if (/weak-password/.test(c)) return 'Password: at least 8 characters with a letter and a number.';
+    return 'Something went wrong. Try again.';
+  };
+  let fbUser = null;
+  function fbRender() {
+    card.textContent = ''; card.append(brand());
+    if (mode === 'connecting') { card.append(mk('div', 'pa-foot', 'Connecting to PixelHang…')); return; }
+    if (mode === 'offline') {
+      card.append(mk('b', '', 'Cannot reach the PixelHang server'), mk('div', 'pa-foot', 'Check your internet connection, then try again.'));
+      const r = mk('button', 'pa-go', 'Try again'); r.type = 'button'; r.onclick = () => location.reload(); card.append(r); return;
+    }
+    if (mode === 'verify') return fbVerify();
+    if (mode === 'name') return fbName();
+    if (mode === 'forgot') return fbForgot();
+    card.append(tabs());
+    const form = mk('form', 'pa-form'); form.noValidate = true;
+    const G = () => {
+      if (isDesk()) return mk('div', 'pa-foot', 'Signed up with Google on the website? Set a password there first (Forgot password) to log in here.');
+      const g = mk('button', 'pa-alt'); g.type = 'button'; g.id = 'paGoogle'; g.append(mk('span', '', 'G'), mk('span', '', 'Continue with Google'));
+      g.onclick = () => fbGoogle(g); return g;
+    };
+    if (mode === 'login') {
+      const L1 = field('Email', 'email', 'paLogin', { ac: 'username', ph: 'you@gmail.com', max: 120 });
+      const P = field('Password', 'password', 'paPass', { ac: 'current-password', max: 128 });
+      const r = mk('label', 'pa-row'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'paRemember'; cb.checked = true; r.append(cb, mk('span', '', 'Remember me on this device'));
+      const fg = mk('button', 'pa-link', 'Forgot password?'); fg.type = 'button'; fg.style.marginLeft = 'auto'; fg.onclick = () => { mode = 'forgot'; fbRender(); }; r.append(fg);
+      const go = mk('button', 'pa-go', 'Log in'); go.type = 'submit'; go.id = 'paGo';
+      form.append(L1.f, P.f, r, errBox(), go);
+      form.onsubmit = e => { e.preventDefault(); fbLogin(L1.i.value, P.i.value, cb.checked, go); };
+      card.append(form, mk('div', 'pa-or', 'or'), G());
+      setTimeout(() => L1.i.focus(), 30);
+    } else {
+      const U = field('Username', 'text', 'paUser', { ac: 'nickname', ph: 'e.g. Kai_Tambay', max: 20, hint: '3–20 letters, numbers, _ . -  (shown to everyone, yours forever)' });
+      const L1 = field('Email', 'email', 'paLogin', { ac: 'username', ph: 'you@gmail.com', max: 120, hint: 'We send a verification link here. Never shown to others.' });
+      const P = field('Password', 'password', 'paPass', { ac: 'new-password', max: 128, hint: 'At least 8 characters, with a letter and a number.' });
+      const P2 = field('Confirm password', 'password', 'paPass2', { ac: 'new-password', max: 128 });
+      const r = mk('label', 'pa-row'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'paAge'; r.append(cb, mk('span', '', 'I am 13 or older and I agree to keep PixelHang safe and respectful.'));
+      const go = mk('button', 'pa-go', 'Create account'); go.type = 'submit'; go.id = 'paGo';
+      form.append(U.f, L1.f, P.f, P2.f, r, errBox(), go);
+      form.onsubmit = e => { e.preventDefault(); fbSignup(U.i.value, L1.i.value, P.i.value, P2.i.value, cb.checked, go); };
+      card.append(form, mk('div', 'pa-or', 'or'), G());
+      setTimeout(() => U.i.focus(), 30);
+    }
+    card.append(mk('div', 'pa-foot', 'Your account works on the website, the PC app and the phone app.'));
+  }
+  const nameRule = u => /^[A-Za-z0-9_.-]{3,20}$/.test(u) && !/(admin|moderator|staff|pixelhang|official)/i.test(u);
+  async function fbSignup(user, email, pw, pw2, age, go) {
+    if (busy) return; setErr('');
+    user = String(user || '').trim(); email = String(email || '').trim().toLowerCase();
+    if (!/^[A-Za-z0-9_.-]{3,20}$/.test(user)) return setErr('Username: 3–20 letters, numbers, _ . or - (no spaces).');
+    if (!nameRule(user)) return setErr('That username is reserved. Try another one.');
+    if (!isEmail(email)) return setErr('Enter a valid email (e.g. you@gmail.com). Phone sign-up comes later.');
+    if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw)) return setErr('Password: at least 8 characters with a letter and a number.');
+    if (pw !== pw2) return setErr('The passwords do not match.');
+    if (!age) return setErr('Please confirm you are 13 or older.');
+    busy = true; go.disabled = true; go.textContent = 'Creating…';
+    const L = PH.Live;
+    try {
+      if (!(await L.nameFree(user))) return setErr('That username is taken. Try another one.');
+      await L.db.auth.remember(true);
+      const u = await L.db.auth.signUp(email, pw);
+      const res = await L.createProfile(u.uid, user);
+      if (!res.ok) { mode = 'name'; fbUser = u; fbRender(); return setErr(res.reason); }
+      await L.db.auth.verify();
+      fbUser = u; mode = 'verify'; fbRender();
+    } catch (e) { setErr(fbErr(e)); }
+    finally { busy = false; if (go.isConnected) { go.disabled = false; go.textContent = 'Create account'; } }
+  }
+  async function fbLogin(email, pw, remember, go) {
+    if (busy) return; setErr('');
+    email = String(email || '').trim().toLowerCase();
+    if (!isEmail(email)) return setErr('Enter the email you signed up with.');
+    if (!pw) return setErr('Enter your password.');
+    busy = true; go.disabled = true; go.textContent = 'Checking…';
+    try { await PH.Live.db.auth.remember(!!remember); await PH.Live.db.auth.signIn(email, pw); /* onChange continues */ }
+    catch (e) { setErr(fbErr(e)); }
+    finally { busy = false; if (go.isConnected) { go.disabled = false; go.textContent = 'Log in'; } }
+  }
+  async function fbGoogle(btn) {
+    if (busy) return; setErr(''); busy = true; btn.disabled = true;
+    try { await PH.Live.db.auth.remember(true); await PH.Live.db.auth.google(); }
+    catch (e) { setErr(fbErr(e)); }
+    finally { busy = false; if (btn.isConnected) btn.disabled = false; }
+  }
+  function fbVerify() {
+    const h = mk('b', '', 'Check your email'); h.style.cssText = 'font:700 17px/1.2 var(--font-title,monospace);color:#fff';
+    const em = (fbUser && fbUser.email) || '';
+    card.append(h, mk('div', 'pa-foot', `We sent a verification link to ${em.replace(/^(.{1,2}).*(@.*)$/, (m, a, b) => a + '***' + b)}. Open it, tap the link, then come back here.`));
+    card.append(mk('div', 'pa-inbox', '📬 Can\'t find it? Check Spam / Promotions. The email comes from noreply@ your Firebase project.'));
+    const go = mk('button', 'pa-go', 'I verified my email'); go.type = 'button'; go.id = 'paGo';
+    const box = errBox();
+    go.onclick = async () => {
+      setErr(''); go.disabled = true; go.textContent = 'Checking…';
+      try { const u = await PH.Live.db.auth.reload(); if (u && u.emailVerified) { fbUser = u; await handleUser(u); } else setErr('Not verified yet. Tap the link in the email first.'); }
+      catch (e) { setErr(fbErr(e)); }
+      finally { if (go.isConnected) { go.disabled = false; go.textContent = 'I verified my email'; } }
+    };
+    const again = mk('button', 'pa-link', 'Send the email again'); again.type = 'button';
+    let last = Date.now();
+    again.onclick = async () => { if (Date.now() - last < 30000) return setErr('Wait 30 seconds before sending again.'); last = Date.now(); try { await PH.Live.db.auth.verify(); setErr(''); toastGate('Sent again ✓'); } catch (e) { setErr(fbErr(e)); } };
+    const out = mk('button', 'pa-link', 'Use another account'); out.type = 'button'; out.onclick = async () => { await PH.Live.db.auth.out(); mode = 'login'; fbRender(); };
+    const r = mk('div', 'pa-row'); r.append(again, mk('span', '', '·'), out);
+    card.append(box, go, r);
+  }
+  function fbName() {
+    const h = mk('b', '', 'Pick your username'); h.style.cssText = 'font:700 17px/1.2 var(--font-title,monospace);color:#fff';
+    card.append(h, mk('div', 'pa-foot', 'This is the name everyone sees. It stays yours.'));
+    const form = mk('form', 'pa-form'); form.noValidate = true;
+    const U = field('Username', 'text', 'paUser', { ac: 'nickname', ph: 'e.g. Kai_Tambay', max: 20, hint: '3–20 letters, numbers, _ . -' });
+    const r = mk('label', 'pa-row'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'paAge'; r.append(cb, mk('span', '', 'I am 13 or older and I agree to keep PixelHang safe and respectful.'));
+    const go = mk('button', 'pa-go', 'Continue'); go.type = 'submit'; go.id = 'paGo';
+    form.append(U.f, r, errBox(), go);
+    form.onsubmit = async e => {
+      e.preventDefault(); setErr('');
+      const u = String(U.i.value || '').trim();
+      if (!/^[A-Za-z0-9_.-]{3,20}$/.test(u)) return setErr('Username: 3–20 letters, numbers, _ . or - (no spaces).');
+      if (!nameRule(u)) return setErr('That username is reserved. Try another one.');
+      if (!cb.checked) return setErr('Please confirm you are 13 or older.');
+      go.disabled = true;
+      try { const res = await PH.Live.createProfile(fbUser.uid, u); if (!res.ok) return setErr(res.reason); await handleUser(fbUser); }
+      catch (x) { setErr(fbErr(x)); } finally { if (go.isConnected) go.disabled = false; }
+    };
+    card.append(form);
+    const out = mk('button', 'pa-link', 'Use another account'); out.type = 'button'; out.onclick = async () => { await PH.Live.db.auth.out(); mode = 'login'; fbRender(); };
+    card.append(out);
+    setTimeout(() => U.i.focus(), 30);
+  }
+  function fbForgot() {
+    const h = mk('b', '', 'Reset your password'); h.style.cssText = 'font:700 17px/1.2 var(--font-title,monospace);color:#fff';
+    card.append(h, mk('div', 'pa-foot', 'Enter your email and we will send you a link to set a new password.'));
+    const form = mk('form', 'pa-form'); form.noValidate = true;
+    const E = field('Email', 'email', 'paLogin', { ac: 'username', ph: 'you@gmail.com', max: 120 });
+    const go = mk('button', 'pa-go', 'Send reset link'); go.type = 'submit'; go.id = 'paGo';
+    form.append(E.f, errBox(), go);
+    form.onsubmit = async e => {
+      e.preventDefault(); setErr('');
+      const em = String(E.i.value || '').trim().toLowerCase(); if (!isEmail(em)) return setErr('Enter a valid email.');
+      go.disabled = true;
+      try { await PH.Live.db.auth.reset(em); } catch (x) { /* same answer either way: never reveal whether an email has an account */ }
+      const ok = document.getElementById('paErr'); if (ok) { ok.className = 'pa-ok'; ok.textContent = 'If that email has an account, a reset link is on its way. Check your inbox.'; }
+      go.disabled = false;
+    };
+    const back = mk('button', 'pa-link', 'Back to log in'); back.type = 'button'; back.onclick = () => { mode = 'login'; fbRender(); };
+    card.append(form, back);
+  }
+  function toastGate(t) { const e = document.getElementById('paErr'); if (e) { e.className = 'pa-ok'; e.textContent = t; setTimeout(() => { if (e.isConnected) { e.className = 'pa-err'; e.textContent = ''; } }, 2500); } }
+  async function handleUser(u) {
+    fbUser = u;
+    if (!u) { if (PH.Live.on) await PH.Live.stop(); lockUiFB('login'); return; }
+    if (!u.emailVerified) { lockUiFB('verify'); return; }
+    let prof = null;
+    try { prof = await PH.Live.loadProfile(u.uid); } catch (e) { lockUiFB('offline'); return; }
+    if (!prof || !prof.username || !prof.serial) { lockUiFB('name'); return; }
+    gate.hidden = true; document.documentElement.classList.remove('ph-locked');
+    if (!PH.Live.on) { try { await PH.Live.start(u, prof); } catch (e) { PH.Live.errors.push(String(e && e.message)); } }
+  }
+  function lockUiFB(m) { mode = m; fbRender(); gate.hidden = false; document.documentElement.classList.add('ph-locked'); }
+
+  if (FB) {
+    PH.Auth = {
+      online: true,
+      session: () => (fbUser && fbUser.emailVerified ? { uid: fbUser.uid, account: { user: PH.Live.profile && PH.Live.profile.username } } : null),
+      parseLogin, current: () => (PH.Live.on && PH.Live.profile ? { user: PH.Live.profile.username, uid: PH.Live.uid } : null),
+      async logout() { await PH.Live.signOut(); lockUiFB('login'); },
+      show: () => lockUiFB('login')
+    };
+    lockUiFB('connecting');
+    PH.Live.ready.then(db => db.auth.onChange(u => { handleUser(u); })).catch(() => lockUiFB('offline'));
+  } else {
   // start: signed in already? (remembered on this device) -> straight in
-  const s = session();
-  if (s) { unlock(); const apply = () => { try { if (PH.app_v89) PH.app_v89.applyAccount(s.account, false); } catch (e) { /* ignore */ } }; apply(); }
-  else lockUi();
+    const s = session();
+    if (s) { unlock(); const apply = () => { try { if (PH.app_v89) PH.app_v89.applyAccount(s.account, false); } catch (e) { /* ignore */ } }; apply(); }
+    else lockUi();
+  
+  }
 })();
 </script>
 </body>

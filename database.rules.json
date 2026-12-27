@@ -1,0 +1,88 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "status": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'serial']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('serial').isString() && newData.child('serial').val().matches(/^#PH-[0-9]{4}$/)"
+      }
+    },
+
+    "profiles": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        "username": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_.-]{3,20}$/) && root.child('usernames').child(newData.val().toLowerCase()).val() === auth.uid" },
+        "serial": { ".validate": "newData.isString() && newData.val().matches(/^#PH-[0-9]{4}$/) && root.child('serials').child(newData.val().replace('#PH-', '')).val() === auth.uid" }
+      }
+    },
+
+    "usernames": {
+      "$name": {
+        ".read": "auth != null",
+        ".write": "auth != null && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && (!newData.exists() || newData.val() === auth.uid)))",
+        ".validate": "$name.matches(/^[a-z0-9_.-]{3,20}$/)"
+      }
+    },
+
+    "serials": {
+      "$n": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.val() === auth.uid",
+        ".validate": "$n.matches(/^[0-9]{4}$/)"
+      }
+    },
+
+    "rooms": {
+      "$sid": {
+        ".read": "auth != null && auth.token.email_verified === true",
+        "$rid": {
+          "users": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true",
+              ".validate": "!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 20",
+              "x": { ".validate": "newData.isNumber() && newData.val() >= -2 && newData.val() <= 80" },
+              "y": { ".validate": "newData.isNumber() && newData.val() >= -2 && newData.val() <= 80" },
+              "path": { "$i": { ".validate": "$i.matches(/^[0-5]?[0-9]$/)" } }
+            }
+          }
+        }
+      }
+    },
+
+    "chat": {
+      "$sid": {
+        "$ch": {
+          ".read": "auth != null && auth.token.email_verified === true",
+          ".indexOn": ["ts"],
+          "$mid": {
+            ".write": "auth != null && auth.token.email_verified === true && !data.exists() && newData.child('uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'ts']) && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 500 && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('ts').val() <= now"
+          }
+        }
+      }
+    },
+
+    "friendRequests": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && auth.token.email_verified === true && (auth.uid === $from || auth.uid === $to) && $from !== $to",
+          ".validate": "!newData.exists() || newData.child('name').isString() && newData.child('name').val().length <= 20"
+        }
+      }
+    },
+
+    "friendAccepts": {
+      "$to": {
+        ".read": "auth != null && auth.uid === $to",
+        "$from": {
+          ".write": "auth != null && (auth.uid === $to || (auth.uid === $from && root.child('friendRequests').child($from).child($to).exists()))"
+        }
+      }
+    }
+  }
+}
